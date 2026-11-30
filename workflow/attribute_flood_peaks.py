@@ -195,6 +195,8 @@ def _sample_background(
     eligible_parts: List[np.ndarray] = []
     basin_offset = 0
     for prepared in dataset.basins:
+        # The background contributes only the explained rows. Check their dates
+        # because retained rows can span more calendar days than their count.
         explanation_starts = prepared.input_end_indices - explanation_length + 1
         start_dates = prepared.dates[explanation_starts]
         end_dates = prepared.dates[prepared.input_end_indices]
@@ -314,6 +316,8 @@ def expected_gradients(
         selected = backgrounds[baseline_indices[start:end]].to(device)
         alpha = alphas[start:end].to(device)
         explained = dynamic_device.expand(end - start, -1, -1)
+        # Replace the explained rows while keeping the earlier rows and static
+        # basin attributes fixed at the values for this flood.
         baseline = explained.clone()
         baseline[:, explanation_start:, :] = selected[:, explanation_start:, :]
         interpolated = (

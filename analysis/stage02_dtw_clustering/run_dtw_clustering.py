@@ -216,6 +216,8 @@ def build_normalized_cache(
             index = index.loc[selected].reset_index(drop=True)
             attribution = attribution[selected.to_numpy()]
 
+            # Each event has one denominator across both variables and all lags.
+            # The fit compares relative attribution profiles across events.
             absolute = np.abs(attribution)
             denominator = absolute.sum(axis=(1, 2), keepdims=True)
             if not np.isfinite(denominator).all() or np.any(denominator <= 0):

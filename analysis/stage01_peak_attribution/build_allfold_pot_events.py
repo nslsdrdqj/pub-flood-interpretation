@@ -98,6 +98,7 @@ def pot_events(
             continue
         start = i
         i += 1
+        # A missing calendar day ends an exceedance run.
         while (
             i < len(q)
             and np.isfinite(q[i])
@@ -120,6 +121,7 @@ def pot_events(
         )
 
     selected: list[dict] = []
+    # Consider larger peaks first when applying the minimum separation.
     for event in sorted(candidates, key=lambda row: (-row["observed_peak_mm_day"], row["peak_date"])):
         day = np.datetime64(event["peak_date"])
         if all(

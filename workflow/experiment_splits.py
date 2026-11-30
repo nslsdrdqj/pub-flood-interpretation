@@ -124,5 +124,6 @@ def context_and_target_range(
         raise ValueError("sequence_length must be positive and lead_days nonnegative")
     period = temporal_split.period(split_name)
     target_start, target_end = period.timestamps()
+    # Evaluation may use earlier forcing rows to initialize the window.
     context_start = target_start if split_name in {"train", "epoch_train"} else None
     return context_start, target_start, target_end

@@ -569,6 +569,8 @@ def fit_and_save_fold_scalers(
     static_all = Moments(len(static_features))
     for number, basin_id in enumerate(sorted(basin_files), start=1):
         frame = read_basin_frame(basin_files[basin_id], columns)
+        # Static attributes use all basins. Dynamic statistics are basin-specific
+        # and use that basin's records from the training period.
         static_all.add(_static_row(frame, static_features))
         training = frame.loc[
             (frame[DATE_COLUMN] >= train_start) & (frame[DATE_COLUMN] <= train_end)
@@ -597,6 +599,7 @@ def fit_and_save_fold_scalers(
     saved = []
     for test_fold in requested:
         usage = regional_basin_usage(effective_folds, test_fold)
+        # Regional target scaling uses observed streamflow from the training folds.
         target = Moments(1)
         for fold_id in range(1, 11):
             if fold_id != test_fold:
