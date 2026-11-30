@@ -1,0 +1,4 @@
+class,class_name,n_all_events,n_paired_events,n_excluded,physical_variable
+1,Snow-related response,6650,6466,184,snow_depth_water_equivalent_mean
+2,Precipitation-dominated response,30328,29562,766,precipitation_mm_day
+3,Soil-moisture-supported / lagged response,9462,9155,307,antecedent_wetness_percentile

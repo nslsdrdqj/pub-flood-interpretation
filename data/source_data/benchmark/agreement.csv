@@ -1,0 +1,5 @@
+scope,labels,events,resolved,n_comparable_reference,n_match,matching_percent
+all_events,raw_name,46440,45902,35437,19030,53.70093405197957
+all_events,current_name,46440,45902,35437,21666,61.13948697688856
+matched_annual_maxima,raw_name,9730,9618,6941,4803,69.19752197089757
+matched_annual_maxima,current_name,9730,9618,6941,5042,72.6408298516064

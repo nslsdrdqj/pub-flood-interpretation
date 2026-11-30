@@ -1,0 +1,7 @@
+-r requirements-analysis.txt
+torch==2.8.0
+tslearn==0.6.4
+numba==0.60.0
+scikit-learn==1.6.1
+joblib==1.5.3
+threadpoolctl==3.6.0
