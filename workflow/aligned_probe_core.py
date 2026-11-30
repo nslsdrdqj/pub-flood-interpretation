@@ -153,6 +153,7 @@ def prepare_contexts(table, features, factory, target, train_start, train_end):
         if val_end is not None and fit_mask.any():
             last_fit_row = int(table.loc[fit_mask, "position"].max())
             val_mask = base_train & (dates > fit_end) & (dates <= val_end) & np.isfinite(outcome) & np.isfinite(seasonal)
+            # The entire validation input window must start after the last fitting row.
             val_mask &= table.start_position.to_numpy() > last_fit_row
         good = fit_mask.sum() >= 64 and (val_end is None or val_mask.sum() >= 32)
         good = bool(good and np.var(outcome[fit_mask]) > 1e-12 and np.var(mismatch[fit_mask]) > 1e-12)
@@ -177,6 +178,7 @@ def fit_aligned_task(table, features, factory, target, train_start, train_end):
             if not good:
                 continue
             valid_folds += 1
+            # The mismatch control changes fitting labels. Validation uses the true labels.
             labels = mismatch if name == "B+c_mismatched" else outcome
             for alpha, fit in ridge_path(x[fit_mask], labels[fit_mask], ALPHAS).items():
                 residual = ridge_predict(fit, x[val_mask]) - outcome[val_mask]

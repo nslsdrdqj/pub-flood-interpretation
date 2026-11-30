@@ -211,6 +211,7 @@ def extract_cache(args, scenario, basin, processor, catalog, replay, directory, 
     union = union_positions(gp, rp, replay_positions)
     replay_qa = []
     for version in ("trained", *[f"random_{seed}" for seed in SEEDS]):
+        # Random encoders share the trained model's architecture and input windows.
         if version == "trained":
             network = model
         else:
@@ -263,6 +264,8 @@ def load_cache(directory):
 def fit_physical(table, values, meta, daily, catalog, scenario, basin, previous):
     split, frames, models, support_rows, cv_rows = get_temporal_split(scenario), [], {}, [], []
     validate_physical_cache(daily, values)
+    # The streamflow encoder is held out spatially. Readouts still use the
+    # target basin's physical series from the training period.
     factory = TargetFactory(daily, split.train.start)
     reference = read(previous / "target_values.csv", parse_dates=["date"]).set_index("date")
     for target in TARGETS:
