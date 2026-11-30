@@ -10,10 +10,10 @@ import numpy as np
 import pandas as pd
 from threadpoolctl import threadpool_limits
 
-import aligned_probe_core as core
-import run_aligned_physical_probe as app
-from experiment_splits import get_temporal_split
-from state_probe_core import baseline_features, endpoint_table, fit_task
+from workflow import aligned_probe_core as core
+from workflow import run_aligned_physical_probe as app
+from workflow.experiment_splits import get_temporal_split
+from workflow.state_probe_core import baseline_features, endpoint_table, fit_task
 
 
 def artificial_fixture(scenario="early_to_late"):
@@ -211,7 +211,7 @@ class PipelineTests(unittest.TestCase):
                 app.main(["--source-dir", directory, "--output-dir", directory])
 
     def test_complete_run_resume_and_corrupt_cache_guard(self):
-        from paired_attribution_core import atomic_csv, atomic_json, fingerprint, sha256
+        from workflow.paired_attribution_core import atomic_csv, atomic_json, fingerprint, sha256
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             source, output, caravan = root/"original", root/"new", root/"caravan"
@@ -246,7 +246,8 @@ class PipelineTests(unittest.TestCase):
                 original_hashes.update({str(location/name): value for name, value in hashes.items()})
             events = pd.concat(events, ignore_index=True)
             atomic_csv(source/"selected_events.csv", events)
-            for name in ["run_aligned_physical_probe.py", "aligned_probe_core.py", "run_state_probe_three_targets.py", "plot_state_probe_results.py"]:
+            (root / "workflow").mkdir()
+            for name in ["workflow/run_aligned_physical_probe.py", "workflow/aligned_probe_core.py", "workflow/run_state_probe_three_targets.py", "workflow/plot_state_probe_results.py"]:
                 (root/name).write_text("software fixture")
             arguments = ["--source-dir", str(source), "--output-dir", str(output), "--caravan-dir", str(caravan), "--cpu-threads", "1"]
             with patch.object(app, "ROOT", root), patch.object(app, "validate_config"), patch.object(app, "load_events", return_value=events), patch.object(app, "summarize"):

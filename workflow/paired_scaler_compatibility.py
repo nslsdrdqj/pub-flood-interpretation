@@ -1,4 +1,4 @@
-"""Evidence-bound compatibility for the historical fold03 eligibility correction."""
+"""Validate scaler compatibility after the fold 3 eligibility correction."""
 
 from __future__ import annotations
 
@@ -8,7 +8,7 @@ import json
 from pathlib import Path
 
 
-REFERENCE_DIR = Path(__file__).resolve().parent / "analysis/stage08_state_probing/compatibility"
+REFERENCE_DIR = Path(__file__).resolve().parents[1] / "analysis/stage08_state_probing/compatibility"
 OLD_ELIGIBILITY = "8dd94c5239f871deb0e02287a1d9b14179f1ca5e8080ce9a5c55af76575ad4bb"
 NEW_ELIGIBILITY = "2f72d797e05f90967d70fca25184320fae1576327041f70428127c6e331e60ea"
 REFERENCE_SCALER_SHA256 = "b18b104b9b279f7ee06decef58d09814b964f0f8033acd152c0b5c2c84f7c697"

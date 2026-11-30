@@ -10,9 +10,9 @@ import pandas as pd
 import matplotlib.pyplot as plt
 from matplotlib.lines import Line2D
 from matplotlib.ticker import FuncFormatter
-from experiment_splits import get_temporal_split
+from workflow.experiment_splits import get_temporal_split
 
-from plot_state_probe_demo import COLORS, ROLES, TARGETS, configure, label, series_figures
+from workflow.plot_state_probe_demo import COLORS, ROLES, TARGETS, configure, label, series_figures
 
 NAMES = {"early_to_late": "Early to late", "late_to_early": "Late to early"}
 
@@ -120,7 +120,7 @@ def plot_outputs(output):
     comparison_figure(metrics, scenarios, "grid", directory, synthetic)
     comparison_figure(metrics, scenarios, "peaks", directory, synthetic)
     paired_figure(paired, scenarios, directory, synthetic)
-    case_file = Path(__file__).resolve().parent / "analysis/stage08_state_probing/inputs/demo_basins_6.csv"
+    case_file = Path(__file__).resolve().parents[1] / "analysis/stage08_state_probing/inputs/demo_basins_6.csv"
     cases = pd.read_csv(case_file, dtype={"basin_id": str})
     # No result-dependent case selection. These exact six were frozen before demo.
     if not synthetic:

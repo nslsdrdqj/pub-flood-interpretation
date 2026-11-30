@@ -12,10 +12,10 @@ from matplotlib.lines import Line2D
 import numpy as np
 import pandas as pd
 
-from paired_attribution_core import atomic_csv
-from plot_state_probe_results import configure, describe, draw_group, limits
-from rain_runoff_probe_core import METHODS, VARIANTS
-from state_probe_core import SEEDS
+from workflow.paired_attribution_core import atomic_csv
+from workflow.plot_state_probe_results import configure, describe, draw_group, limits
+from workflow.rain_runoff_probe_core import METHODS, VARIANTS
+from workflow.state_probe_core import SEEDS
 
 KEYS = ["scenario", "basin_id", "variant", "population", "role"]
 SCENARIOS = {"early_to_late": "Early to late", "late_to_early": "Late to early"}

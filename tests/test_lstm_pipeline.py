@@ -11,8 +11,8 @@ try:
 except ModuleNotFoundError:
     torch = None
 
-from experiment_splits import DateRange, TemporalSplit
-from standardize_lstm_data import FoldDataProcessor, fit_and_save_fold_scalers
+from workflow.experiment_splits import DateRange, TemporalSplit
+from workflow.standardize_lstm_data import FoldDataProcessor, fit_and_save_fold_scalers
 
 
 @unittest.skipIf(torch is None, "PyTorch is not installed")
@@ -96,7 +96,7 @@ class LSTMPipelineTest(unittest.TestCase):
         )
 
     def test_model_dimensions(self):
-        from lstm_dataset import BasinWindowDataset
+        from workflow.lstm_dataset import BasinWindowDataset
 
         regional = BasinWindowDataset(
             self.processor, ["00000001"], "regional", "test", 3, regional_fold=1
@@ -105,7 +105,7 @@ class LSTMPipelineTest(unittest.TestCase):
         self.assertEqual(regional[0]["static"].shape, (27,))
 
     def test_smoke_uses_fixed_strategy_then_writes_final_checkpoint(self):
-        from run_lstm import run_local, run_regional
+        from workflow.run_lstm import run_local, run_regional
 
         args = self.args()
         regional = run_regional(self.processor, 1, args, smoke=True)
@@ -126,7 +126,7 @@ class LSTMPipelineTest(unittest.TestCase):
             )
 
     def test_resume_recreates_test_outputs_without_retraining(self):
-        from run_lstm import run_regional
+        from workflow.run_lstm import run_regional
 
         args = self.args()
         final_path = run_regional(self.processor, 1, args, smoke=True)
@@ -140,7 +140,7 @@ class LSTMPipelineTest(unittest.TestCase):
         self.assertTrue((final_path.parent / "test_summary.json").is_file())
 
     def test_kratzert_2019_learning_rate_schedule(self):
-        from lstm_training import kratzert2019_lr_for_epoch
+        from workflow.lstm_training import kratzert2019_lr_for_epoch
 
         expected = {
             1: 1e-3,
@@ -154,7 +154,7 @@ class LSTMPipelineTest(unittest.TestCase):
             self.assertEqual(kratzert2019_lr_for_epoch(epoch), learning_rate)
 
     def test_test_selected_run_is_isolated_and_labeled(self):
-        from run_lstm import run_regional_test_selection
+        from workflow.run_lstm import run_regional_test_selection
 
         final_path = run_regional_test_selection(self.processor, 1, self.args())
         self.assertEqual(final_path.name, "final_model.pt")

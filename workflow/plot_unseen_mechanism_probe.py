@@ -13,8 +13,8 @@ from matplotlib.text import Text
 import numpy as np
 import pandas as pd
 
-from paired_attribution_core import atomic_csv, atomic_json
-from plot_state_probe_results import configure, describe, draw_group, limits
+from workflow.paired_attribution_core import atomic_csv, atomic_json
+from workflow.plot_state_probe_results import configure, describe, draw_group, limits
 
 METHODS = ("Trained", "Random", "Mismatch")
 ROLES = {"regional": "Regional-unseen", "local": "Local"}
@@ -39,7 +39,7 @@ def source_data(physical, event, n_basins):
         for name in gains:
             good = gains[name].notna()
             np.testing.assert_allclose(gains.loc[good, name], 1-mse.loc[good, name]/mse.loc[good, "B"], rtol=1e-8, atol=1e-10)
-    from unseen_probe_core import score_points
+    from workflow.unseen_probe_core import score_points
 
     physical_points = score_points(physical, ["scenario", "basin_id", "target", "population", "event_class", "role"])
     event = event[event.variant.eq("lh7")]

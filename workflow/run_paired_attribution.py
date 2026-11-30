@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Audit, QA, and recompute paired fixed-context EG; never train an LSTM."""
+"""Compute paired expected-gradients attributions from saved LSTM checkpoints."""
 
 from __future__ import annotations
 
@@ -15,31 +15,31 @@ import pandas as pd
 import torch
 from tqdm.auto import tqdm
 
-from attribute_flood_peaks import (
+from workflow.attribute_flood_peaks import (
     EXPECTED_DYNAMIC_FEATURES, _atomic_npz, _background_dataset, _basin_windows,
     _inverse_dynamic, _prediction_tolerance_mm_day, _sample_background,
     _stable_seed, _target_prepared, _validate_checkpoint, expected_gradients,
 )
-from experiment_splits import get_temporal_split
-from lstm_baseline import ShapForwardWrapper
-from lstm_training import KRATZERT_2019_STRATEGY_ID, load_final_model
-from paired_attribution_core import (
+from workflow.experiment_splits import get_temporal_split
+from workflow.lstm_baseline import ShapForwardWrapper
+from workflow.lstm_training import KRATZERT_2019_STRATEGY_ID, load_final_model
+from workflow.paired_attribution_core import (
     PROTOCOL_VERSION, SCENARIOS, atomic_csv, atomic_json, attribution_metrics,
     basin_id, fingerprint, load_catalog, paired_metrics, read_cached_event,
     regional_seen_fold, sha256,
 )
-from paired_scaler_compatibility import verify_eligibility_compatibility
-from standardize_lstm_data import FoldDataProcessor
+from workflow.paired_scaler_compatibility import verify_eligibility_compatibility
+from workflow.standardize_lstm_data import FoldDataProcessor
 
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parents[1]
 STAGE = ROOT / "outputs/state_probing/paired_attribution"
-SOURCE_FILES = ("run_paired_attribution.py", "paired_attribution_core.py",
-                "paired_scaler_compatibility.py",
+SOURCE_FILES = ("workflow/run_paired_attribution.py", "workflow/paired_attribution_core.py",
+                "workflow/paired_scaler_compatibility.py",
                 "analysis/stage08_state_probing/compatibility/late_to_early_eligibility_after_fix.csv",
                 "analysis/stage08_state_probing/compatibility/late_to_early_fold03_after_fix.json",
-                "attribute_flood_peaks.py", "experiment_splits.py", "lstm_baseline.py",
-                "lstm_dataset.py", "lstm_training.py", "standardize_lstm_data.py")
+                "workflow/attribute_flood_peaks.py", "workflow/experiment_splits.py", "workflow/lstm_baseline.py",
+                "workflow/lstm_dataset.py", "workflow/lstm_training.py", "workflow/standardize_lstm_data.py")
 
 
 def parse_args(argv=None):
@@ -95,7 +95,7 @@ def validate_checkpoint(checkpoint, scenario, basin, target_fold, role, scaler):
     if checkpoint.get("epoch") != 30 or metadata.get("training_strategy_id") != KRATZERT_2019_STRATEGY_ID:
         raise ValueError("Not the approved fixed30 final checkpoint")
     if metadata.get("test_used_for_selection") is not False:
-        raise ValueError("Checkpoint does not certify Test was unused for selection")
+        raise ValueError("The checkpoint must record that model selection excluded test data.")
     config = checkpoint["model_config"]
     expected_static = 27 if role == "regional" else 0
     if config["dynamic_input_size"] != 2 or config["static_input_size"] != expected_static:
@@ -198,7 +198,7 @@ def audit(args, events):
     atomic_csv(args.output_dir / "eligibility_compatibility_audit.csv", pd.DataFrame(compatibility_rows))
     compatible = [r for r in compatibility_rows if r["status"] != "exact_match"]
     if compatible:
-        tqdm.write(f"[VERIFIED LEGACY COMPATIBILITY] {len(compatible)} unique checkpoints; "
+        tqdm.write(f"Fold 3 compatibility checks passed for {len(compatible)} unique checkpoints; "
                    "fold03 eligibility-only correction, archived scaler fields match exactly")
     if (report.status != "ok").any():
         failures = report.loc[report.status != "ok", "detail"].value_counts().head(8)

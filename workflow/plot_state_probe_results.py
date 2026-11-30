@@ -21,7 +21,7 @@ from matplotlib.ticker import FuncFormatter, MaxNLocator
 import numpy as np
 import pandas as pd
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parents[1]
 SCENARIOS = {"early_to_late": "Early to late", "late_to_early": "Late to early"}
 TARGETS = {"soil": "Soil moisture", "swe_log": "SWE"}
 ROLES = {"regional": "Regional-seen", "local": "Local"}

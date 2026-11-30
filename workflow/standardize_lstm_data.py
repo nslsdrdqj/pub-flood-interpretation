@@ -16,7 +16,7 @@ from typing import Dict, List, Optional, Sequence, Tuple
 import numpy as np
 import pandas as pd
 
-from experiment_splits import (
+from workflow.experiment_splits import (
     EXPERIMENT_TEMPORAL_SPLIT,
     TEMPORAL_EXPERIMENTS,
     TemporalSplit,

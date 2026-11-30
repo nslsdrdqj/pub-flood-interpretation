@@ -11,12 +11,12 @@ import numpy as np
 import pandas as pd
 import torch
 
-from experiment_splits import get_temporal_split
-from lstm_baseline import ModelConfig, StandardRainfallRunoffLSTM
-from lstm_training import KRATZERT_2019_STRATEGY_ID
-from paired_attribution_core import atomic_csv, atomic_json, sha256
-from state_probe_core import SEEDS, baseline_features, endpoint_table, extract_states
-from unseen_probe_core import (assert_matching_endpoint_tables, map_states, score_points, union_positions,
+from workflow.experiment_splits import get_temporal_split
+from workflow.lstm_baseline import ModelConfig, StandardRainfallRunoffLSTM
+from workflow.lstm_training import KRATZERT_2019_STRATEGY_ID
+from workflow.paired_attribution_core import atomic_csv, atomic_json, sha256
+from workflow.state_probe_core import SEEDS, baseline_features, endpoint_table, extract_states
+from workflow.unseen_probe_core import (assert_matching_endpoint_tables, map_states, score_points, union_positions,
     unseen_path, validate_unseen, verify_baselines)
 
 
@@ -67,7 +67,7 @@ class UnseenGuardTests(unittest.TestCase):
             assert_matching_endpoint_tables(original, invalid, ("date",))
 
     def test_layout_keeps_full_tails_without_false_off_axis_tick_collisions(self):
-        from plot_unseen_mechanism_probe import DIRECTIONS, METHODS, PANELS, ROLES, figure, check_figure
+        from workflow.plot_unseen_mechanism_probe import DIRECTIONS, METHODS, PANELS, ROLES, figure, check_figure
         import matplotlib.pyplot as plt
         rows = []
         for index, (panel, *_) in enumerate(PANELS):
@@ -127,8 +127,8 @@ class UnseenGuardTests(unittest.TestCase):
             validate_unseen(checkpoint, "early_to_late", "00000001", 3, scaler)
 
     def test_known_fold03_compatibility_keeps_real_target_unseen(self):
-        from standardize_lstm_data import FoldScaler
-        from paired_scaler_compatibility import REFERENCE_DIR, OLD_ELIGIBILITY
+        from workflow.standardize_lstm_data import FoldScaler
+        from workflow.paired_scaler_compatibility import REFERENCE_DIR, OLD_ELIGIBILITY
         scaler = FoldScaler.load(REFERENCE_DIR / "late_to_early_fold03_after_fix.json")
         basin = next(b for b in scaler.unseen_basins if b != "06291500")
         checkpoint, _ = checkpoint_fixture()
@@ -169,7 +169,7 @@ class UnseenGuardTests(unittest.TestCase):
         self.assertTrue(score_points(pd.DataFrame(rows), ["basin_id"], 10).value.isna().all())
 
     def test_local_replay_must_reproduce_old_scores(self):
-        from run_unseen_mechanism_probe import retain_local
+        from workflow.run_unseen_mechanism_probe import retain_local
         old = pd.DataFrame([dict(role="local", population="grid", readout="B", n=5, mse=1., gain_vs_B=0.),
                             dict(role="local", population="grid", readout="B+c", n=5, mse=.7, gain_vs_B=.3)])
         new = pd.concat([old, old.assign(role="regional")], ignore_index=True)
@@ -179,7 +179,7 @@ class UnseenGuardTests(unittest.TestCase):
         with self.assertRaises(AssertionError): retain_local(new, old, ["population", "readout"])
 
     def test_new_marker_rejects_changed_scope_source_or_file(self):
-        from run_unseen_mechanism_probe import complete, record_complete
+        from workflow.run_unseen_mechanism_probe import complete, record_complete
         with tempfile.TemporaryDirectory(prefix="unseen_marker_qa_") as temporary:
             directory = Path(temporary)
             atomic_json(directory / "item.json", {"scope": "regional-unseen"})
@@ -191,10 +191,10 @@ class UnseenGuardTests(unittest.TestCase):
             with self.assertRaises(ValueError): complete(directory, "done.json", "unseen", "source", ["item.json"])
 
     def test_physical_wrapper_reproduces_the_frozen_targets_in_both_directions(self):
-        from test_aligned_physical_probe import artificial_fixture
-        from aligned_probe_core import TargetFactory
-        from run_aligned_physical_probe import fit_job as original_fit
-        from run_unseen_mechanism_probe import fit_physical
+        from tests.test_aligned_physical_probe import artificial_fixture
+        from workflow.aligned_probe_core import TargetFactory
+        from workflow.run_aligned_physical_probe import fit_job as original_fit
+        from workflow.run_unseen_mechanism_probe import fit_physical
         from threadpoolctl import threadpool_limits
         with threadpool_limits(limits=1), tempfile.TemporaryDirectory(prefix="unseen_physical_qa_") as temporary:
             directory = Path(temporary)
@@ -206,7 +206,7 @@ class UnseenGuardTests(unittest.TestCase):
                 atomic_csv(directory / "target_values.csv", reference.rename_axis("date").reset_index())
                 values["physical_date_days"] = daily.index.to_numpy(dtype="datetime64[D]").astype(np.int64)
                 values["physical_soil"] = daily.soil_0_1m.to_numpy(float)
-                from aligned_probe_core import SWE
+                from workflow.aligned_probe_core import SWE
                 values["physical_swe_log"] = np.log1p(daily[SWE].to_numpy(float))
                 meta = {"swe_support_train_only": {"eligible": True}}
                 actual = fit_physical(table, values, meta, daily, catalog, scenario, "00000001", directory)[0]
@@ -216,7 +216,7 @@ class UnseenGuardTests(unittest.TestCase):
                 pd.testing.assert_frame_equal(actual.set_index(keys).sort_index(), expected.set_index(keys).sort_index())
 
     def test_plot_mapping_does_not_reintroduce_precipitation_recovery_or_seen_labels(self):
-        from plot_unseen_mechanism_probe import ROLES, source_data
+        from workflow.plot_unseen_mechanism_probe import ROLES, source_data
         physical, event = [], []
         names = ["B", "B+c", *[f"B+random_{s}" for s in SEEDS], "B+c_mismatched"]
         gains = [0., .3, .1, .2, .4, -2.]
@@ -239,9 +239,9 @@ class UnseenGuardTests(unittest.TestCase):
         with self.assertRaises(ValueError): source_data(wrong, pd.DataFrame(event), 1)
 
     def test_real_torch_union_extraction_and_resume_never_use_seen_vectors(self):
-        import run_unseen_mechanism_probe as app
-        from rain_runoff_probe_core import rain_events
-        from run_rain_runoff_probe import state_table
+        from workflow import run_unseen_mechanism_probe as app
+        from workflow.rain_runoff_probe_core import rain_events
+        from workflow.run_rain_runoff_probe import state_table
         old_threads = torch.get_num_threads(); torch.set_num_threads(1)
         try:
             dates = pd.date_range("1980-10-01", "1996-10-01")

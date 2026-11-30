@@ -8,7 +8,7 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 
-from state_probe_core import ALPHAS, SEEDS, ridge_path, ridge_predict, scores, season_day
+from workflow.state_probe_core import ALPHAS, SEEDS, ridge_path, ridge_predict, scores, season_day
 
 VERSION = "pre-rain-event-response-v1"
 VARIANTS = {"lh7": ("lh", 7), "lh3": ("lh", 3), "lh14": ("lh", 14), "line7": ("line", 7)}

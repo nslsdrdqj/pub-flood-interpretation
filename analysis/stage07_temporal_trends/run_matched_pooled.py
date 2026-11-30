@@ -1,4 +1,4 @@
-"""Apply the 10--30 event gates to BOTH maps and pooled figure-4 histories."""
+"""Recalculate flood trends for each minimum event count from 10 to 30."""
 from pathlib import Path
 import argparse
 import json
@@ -130,11 +130,11 @@ def main():
     output = args.output_dir.resolve()
     output.mkdir(parents=True, exist_ok=True)
     protected_files = [*REFERENCE.glob("*.csv"), *SOURCE_TRENDS.glob("min_*/*_basin_trends.csv")]
-    protected = {str(p): reference.sha(p) for p in protected_files if p.is_file()}
+    protected = {path: reference.sha(path) for path in protected_files if path.is_file()}
     catalog = ROOT / "data/flood_events.csv"
     coordinate_table = HERE / "inputs/basin_coordinates.csv"
     inputs = (catalog, coordinate_table)
-    input_hashes = {str(path): reference.sha(path) for path in inputs}
+    input_hashes = {path: reference.sha(path) for path in inputs}
     events = intensity.load_assignments(catalog)
     events, _ = intensity.attach_peaks(events, intensity.load_peak_table(catalog), False)
     coordinates = pd.read_csv(coordinate_table, dtype={"basin_id": str})
@@ -240,9 +240,7 @@ def main():
             doc.save(final_book, garbage=4, deflate=True)
     assert protected == {path: reference.sha(path) for path in protected}
     assert input_hashes == {path: reference.sha(path) for path in input_hashes}
-    qa = {"figure_contract": "Test whether class-specific pooled histories/trends change when the map eligibility gate also defines their population",
-          "archetype": "quantitative grid; existing map/time-series layout reused structurally",
-          "backend": "python", "thresholds": THRESHOLDS,
+    qa = {"thresholds": THRESHOLDS,
           "input_population": {"events": len(events), "basins": events.basin_id.nunique()},
           "membership": "Per class, count >= gate in WY1982-2010 plus original >=3 usable years; retain eligible constants; no filtering on p/direction",
           "time_population": "Class-specific basin membership fixed for all WY1981-2010; annual and rolling statistics use ALL class events in those basins",
@@ -252,16 +250,14 @@ def main():
           "warm_up_first_catalogue_event": original_start.isoformat(),
           "color_limits_fixed_from_original_20_40_20": {"frequency": limits_f, "mean_intensity": limits_i},
           "multiplicity": "Map BH per metric/gate across finite basin-class p; pooled BH per metric/gate across three classes; annotations show raw p",
-          "reviewer_risks": ["Different gates/classes select different basin populations; raw total count slopes are not directly comparable per-basin rates",
-                             "Five nested exploratory sensitivity fits are not independent replications and must not be selected by significance",
-                             "Models and Q95 thresholds differ across reciprocal periods; daily Q coverage is not audited; this is descriptive catalogue analysis, not climate attribution"],
-          "checks": checks, "pdf_pages": text_qa, "input_sha256": input_hashes,
-          "protected_sha256": protected, "reference_tables_unchanged": True,
+          "checks": checks, "pdf_pages": text_qa,
+          "input_sha256": {path.relative_to(ROOT).as_posix(): digest for path, digest in input_hashes.items()},
+          "reference_sha256": {path.relative_to(ROOT).as_posix(): digest for path, digest in protected.items()},
           "statistics_only": args.statistics_only,
           "software": {"python": platform.python_version(), "numpy": np.__version__, "pandas": pd.__version__,
                        "scipy": scipy.__version__, "matplotlib": matplotlib.__version__}}
     (output / "matched_pooled_qa.json").write_text(json.dumps(qa, ensure_ascii=False, indent=2), encoding="utf-8")
-    print(f"Outputs: {output}; reference tables verified.")
+    print(f"Verified the reference tables. Results written to {output}.")
 
 
 if __name__ == "__main__":

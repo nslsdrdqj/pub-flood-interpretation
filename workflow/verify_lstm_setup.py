@@ -11,10 +11,10 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from diagnose_lstm_pipeline import audit_processor
-from experiment_splits import TEMPORAL_EXPERIMENTS, get_temporal_split
-from prepare_lstm_data import DEFAULT_CAMELS_DIR, index_csv_files, read_camels_basin
-from standardize_lstm_data import (
+from workflow.diagnose_lstm_pipeline import audit_processor
+from workflow.experiment_splits import TEMPORAL_EXPERIMENTS, get_temporal_split
+from workflow.prepare_lstm_data import DEFAULT_CAMELS_DIR, index_csv_files, read_camels_basin
+from workflow.standardize_lstm_data import (
     DEFAULT_DATA_DIR,
     DEFAULT_FOLDS_FILE,
     DEFAULT_SCALERS_DIR,
@@ -57,7 +57,7 @@ def main() -> int:
 
     if not args.data_dir.is_dir():
         print(f"[sourceData] not built yet: {args.data_dir}")
-        print("[NEXT] Run prepare_lstm_data.py")
+        print("[NEXT] Run python -m workflow.prepare_lstm_data")
         return 0
     basin_files = discover_basin_files(args.data_dir)
     fold_table = load_fold_table(args.folds_file, basin_files)
@@ -72,7 +72,7 @@ def main() -> int:
     scaler_path = args.scalers_dir / args.scenario / f"scaler_fold_{args.fold:02d}.json"
     if not scaler_path.is_file():
         print(f"[Scaler] not built yet: {scaler_path}")
-        print("[NEXT] Run standardize_lstm_data.py")
+        print("[NEXT] Run python -m workflow.standardize_lstm_data")
         return 0
     processor = FoldDataProcessor(
         args.data_dir,

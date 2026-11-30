@@ -7,10 +7,10 @@ from types import SimpleNamespace
 import numpy as np
 import pandas as pd
 
-from attribute_flood_peaks import _validate_checkpoint
-from experiment_splits import get_temporal_split
-from lstm_training import KRATZERT_2019_STRATEGY_ID
-from paired_scaler_compatibility import verify_eligibility_compatibility
+from workflow.attribute_flood_peaks import _validate_checkpoint
+from workflow.experiment_splits import get_temporal_split
+from workflow.lstm_training import KRATZERT_2019_STRATEGY_ID
+from workflow.paired_scaler_compatibility import verify_eligibility_compatibility
 
 
 def unseen_path(project, scenario, target_fold):

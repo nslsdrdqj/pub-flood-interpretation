@@ -14,25 +14,25 @@ import torch
 from threadpoolctl import threadpool_limits
 from tqdm.auto import tqdm
 
-from aligned_probe_core import TargetFactory, fit_aligned_task, read_caravan
-from attribute_flood_peaks import _inverse_dynamic, _prediction_tolerance_mm_day
-from experiment_splits import get_temporal_split
-from hydrologic_response_core import caravan_index
-from lstm_baseline import StandardRainfallRunoffLSTM
-from lstm_training import load_final_model
-from paired_attribution_core import atomic_csv, atomic_json, fingerprint, sha256
-from run_aligned_physical_probe import feature_sets, validate_physical_cache
-from run_rain_runoff_probe import fit_job as fit_events, state_table
-from run_state_probe_demo import clean, save_npz
-from run_state_probe_three_targets import (METHODS, load_events, prediction_frame,
+from workflow.aligned_probe_core import TargetFactory, fit_aligned_task, read_caravan
+from workflow.attribute_flood_peaks import _inverse_dynamic, _prediction_tolerance_mm_day
+from workflow.experiment_splits import get_temporal_split
+from workflow.hydrologic_response_core import caravan_index
+from workflow.lstm_baseline import StandardRainfallRunoffLSTM
+from workflow.lstm_training import load_final_model
+from workflow.paired_attribution_core import atomic_csv, atomic_json, fingerprint, sha256
+from workflow.run_aligned_physical_probe import feature_sets, validate_physical_cache
+from workflow.run_rain_runoff_probe import fit_job as fit_events, state_table
+from workflow.run_state_probe_demo import clean, save_npz
+from workflow.run_state_probe_three_targets import (METHODS, load_events, prediction_frame,
     rescore, validate_config, verify_files)
-from standardize_lstm_data import FoldDataProcessor, read_basin_frame
-from rain_runoff_probe_core import daily_frame
-from state_probe_core import SEEDS, baseline_features, endpoint_table, extract_states
-from unseen_probe_core import (assert_matching_endpoint_tables, map_states, union_positions,
+from workflow.standardize_lstm_data import FoldDataProcessor, read_basin_frame
+from workflow.rain_runoff_probe_core import daily_frame
+from workflow.state_probe_core import SEEDS, baseline_features, endpoint_table, extract_states
+from workflow.unseen_probe_core import (assert_matching_endpoint_tables, map_states, union_positions,
     unseen_path, validate_unseen, verify_baselines)
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parents[1]
 STAGE = ROOT / "outputs/state_probing"
 SCENARIOS = ("early_to_late", "late_to_early")
 TARGETS = ("swe_loss_15d", "antecedent_wetness")
@@ -42,7 +42,7 @@ SCORE_FILES = ["physical_metrics.csv", "event_metrics.csv", "physical_coverage.c
 USED = {"source_dir": ["states.npz", "endpoints.csv", "extraction.json"],
         "physical_source": ["metrics.csv", "target_values.csv"],
         "event_source": ["states.npz", "events.csv", "metrics.csv", "labels.csv"]}
-NEW_FILES = ["run_unseen_mechanism_probe.py", "unseen_probe_core.py", "plot_unseen_mechanism_probe.py"]
+NEW_FILES = ["workflow/run_unseen_mechanism_probe.py", "workflow/unseen_probe_core.py", "workflow/plot_unseen_mechanism_probe.py"]
 
 
 def read(path, **kwargs):
@@ -309,7 +309,7 @@ def run_job(args, scenario, basin, processor, physical, catalog, replay, directo
     pm = retain_local(pm, old_pm, ["target", "population", "event_class", "readout"])
     scaler = processor.scaler(int(processor.fold_by_basin[basin]))
     raw = read_basin_frame(processor.basin_files[basin], scaler.source_columns)
-    from hydrologic_response_core import SWE
+    from workflow.hydrologic_response_core import SWE
     outputs, models_e = fit_events(rain, rv, daily_frame(raw), daily[SWE], catalog, scenario, basin)
     old_event = source_job(args, "event_source", scenario, basin)
     outputs["metrics.csv"] = retain_local(outputs["metrics.csv"], read(old_event / "metrics.csv", dtype={"basin_id": str}),
@@ -355,7 +355,7 @@ def summarize(args):
     atomic_csv(args.output_dir / "peak_coverage.csv", pd.concat(coverage, ignore_index=True))
     atomic_csv(args.output_dir / "state_audit.csv", pd.DataFrame(qa_rows))
     atomic_csv(args.output_dir / "timing.csv", pd.DataFrame(timing))
-    from plot_unseen_mechanism_probe import plot_results
+    from workflow.plot_unseen_mechanism_probe import plot_results
     plot_results(args.output_dir)
     for name in ("PROTOCOL.md", "CAPTIONS.md"):
         (args.output_dir / name).write_bytes((STAGE / name).read_bytes())

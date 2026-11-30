@@ -20,17 +20,17 @@ import pandas as pd
 from threadpoolctl import threadpool_limits
 from tqdm.auto import tqdm
 
-from aligned_probe_core import (CLASS_FOR, LABELS, PRECIP, SOIL, SWE, TARGETS,
+from workflow.aligned_probe_core import (CLASS_FOR, LABELS, PRECIP, SOIL, SWE, TARGETS,
                                 TargetFactory, fit_aligned_task, read_caravan)
-from experiment_splits import get_temporal_split
-from hydrologic_response_core import caravan_index
-from paired_attribution_core import atomic_csv, atomic_json, fingerprint, sha256
-from plot_state_probe_results import configure as configure_base, describe, draw_group, limits
-from run_state_probe_three_targets import (CLASSES, COLORS, KEYS, METHODS, ROLES,
+from workflow.experiment_splits import get_temporal_split
+from workflow.hydrologic_response_core import caravan_index
+from workflow.paired_attribution_core import atomic_csv, atomic_json, fingerprint, sha256
+from workflow.plot_state_probe_results import configure as configure_base, describe, draw_group, limits
+from workflow.run_state_probe_three_targets import (CLASSES, COLORS, KEYS, METHODS, ROLES,
     SCENARIOS, clean, load_events, prediction_frame, rescore, validate_config, verify_files)
-from state_probe_core import SEEDS
+from workflow.state_probe_core import SEEDS
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parents[1]
 STAGE = ROOT / "outputs/state_probing"
 SOURCE_FILES = ["states.npz", "endpoints.csv", "extraction.json", "predictions.csv", "readouts.json", "metrics.csv"]
 JOB_FILES = ["metrics.csv", "class_coverage.csv", "predictions.csv", "readouts.json", "support.csv",
@@ -314,7 +314,7 @@ def main(argv=None):
     files = caravan_index(args.caravan_dir, set(ids))
     if output.exists() and any(output.iterdir()) and not (output/"run_config.json").exists():
         raise ValueError("Nonempty unrelated output directory; select a NEW one")
-    dependencies = ["run_aligned_physical_probe.py", "aligned_probe_core.py", "run_state_probe_three_targets.py", "plot_state_probe_results.py"]
+    dependencies = ["workflow/run_aligned_physical_probe.py", "workflow/aligned_probe_core.py", "workflow/run_state_probe_three_targets.py", "workflow/plot_state_probe_results.py"]
     settings = {"version": "aligned-physical-targets-v1", "source_config_hash": config["config_hash"],
         "source_run_config_sha256": sha256(source/"run_config.json"), "source_events_sha256": sha256(source/"selected_events.csv"),
         "selected_basins": ids, "scenarios": list(SCENARIOS), "smoke_basins": args.smoke_basins,

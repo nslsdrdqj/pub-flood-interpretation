@@ -387,7 +387,6 @@ def main() -> int:
         "core_conclusion": (
             "The process-guided classes have distinct basin-scale prevalence patterns across CONUS."
         ),
-        "figure_archetype": "spatial quantitative grid",
         "backend": "Python/matplotlib",
         "n_events": int(len(assignments)),
         "n_basins": int(assignments["basin_id"].nunique()),

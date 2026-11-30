@@ -17,24 +17,24 @@ import torch
 from threadpoolctl import threadpool_limits
 from tqdm.auto import tqdm
 
-from attribute_flood_peaks import _inverse_dynamic, _prediction_tolerance_mm_day
-from experiment_splits import get_temporal_split
-from hydrologic_response_core import SWE, caravan_index, read_physical
-from lstm_baseline import StandardRainfallRunoffLSTM
-from lstm_training import load_final_model
-from paired_attribution_core import atomic_csv, atomic_json, atomic_write, basin_id, fingerprint, load_catalog, regional_seen_fold, sha256
-from run_paired_attribution import checkpoint_paths, saved_local_predictions, validate_checkpoint
-from standardize_lstm_data import FoldDataProcessor
-from state_probe_core import (ALPHAS, SEEDS, VERSION, baseline_features, endpoint_table,
+from workflow.attribute_flood_peaks import _inverse_dynamic, _prediction_tolerance_mm_day
+from workflow.experiment_splits import get_temporal_split
+from workflow.hydrologic_response_core import SWE, caravan_index, read_physical
+from workflow.lstm_baseline import StandardRainfallRunoffLSTM
+from workflow.lstm_training import load_final_model
+from workflow.paired_attribution_core import atomic_csv, atomic_json, atomic_write, basin_id, fingerprint, load_catalog, regional_seen_fold, sha256
+from workflow.run_paired_attribution import checkpoint_paths, saved_local_predictions, validate_checkpoint
+from workflow.standardize_lstm_data import FoldDataProcessor
+from workflow.state_probe_core import (ALPHAS, SEEDS, VERSION, baseline_features, endpoint_table,
                               extract_states, fit_task, scores, snow_support)
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parents[1]
 STAGE = ROOT / "outputs/state_probing/demo"
 SCENARIO = "early_to_late"
-SOURCES = ("run_state_probe_demo.py", "state_probe_core.py", "plot_state_probe_demo.py",
-           "lstm_baseline.py", "lstm_training.py", "lstm_dataset.py", "standardize_lstm_data.py",
-           "experiment_splits.py", "attribute_flood_peaks.py", "run_paired_attribution.py",
-           "paired_attribution_core.py", "paired_scaler_compatibility.py", "hydrologic_response_core.py")
+SOURCES = ("workflow/run_state_probe_demo.py", "workflow/state_probe_core.py", "workflow/plot_state_probe_demo.py",
+           "workflow/lstm_baseline.py", "workflow/lstm_training.py", "workflow/lstm_dataset.py", "workflow/standardize_lstm_data.py",
+           "workflow/experiment_splits.py", "workflow/attribute_flood_peaks.py", "workflow/run_paired_attribution.py",
+           "workflow/paired_attribution_core.py", "workflow/paired_scaler_compatibility.py", "workflow/hydrologic_response_core.py")
 
 
 def clean(value):
@@ -316,7 +316,7 @@ def summarize(args, ids):
     summary = metrics.groupby(group_keys).agg(n_basins=("gain_vs_B", "count"), median_gain=("gain_vs_B", "median"),
                    q25_gain=("gain_vs_B", lambda x: x.quantile(.25)), q75_gain=("gain_vs_B", lambda x: x.quantile(.75))).reset_index()
     atomic_csv(args.output_dir / "summary.csv", summary)
-    from plot_state_probe_demo import plot_outputs
+    from workflow.plot_state_probe_demo import plot_outputs
     plot_outputs(args.output_dir)
     archive = args.output_dir.parent / (args.output_dir.name + "_results.zip")
     with zipfile.ZipFile(archive, "w", zipfile.ZIP_DEFLATED) as zipped:
@@ -342,7 +342,7 @@ def main(argv=None):
     p.add_argument("--resume", action="store_true")
     args = p.parse_args(argv)
     if args.mode == "plot":
-        from plot_state_probe_demo import plot_outputs
+        from workflow.plot_state_probe_demo import plot_outputs
         plot_outputs(args.output_dir)
         return 0
     if args.caravan_dir is None or args.batch_size < 1 or args.cpu_threads < 1:

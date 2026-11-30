@@ -397,7 +397,6 @@ def main() -> int:
             "short-term precipitation, and two-day-lag flood-response regimes and has "
             "a higher sampled DTW silhouette than direct k=3 and direct k=4."
         ),
-        "figure_archetype": "spatial image plate plus quantitative validation",
         "backend": "Python/matplotlib",
         "n_events": int(len(assignments)),
         "n_basins": int(assignments["basin_id"].nunique()),

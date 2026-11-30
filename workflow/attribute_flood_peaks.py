@@ -16,11 +16,11 @@ import pandas as pd
 import torch
 from tqdm.auto import tqdm
 
-from experiment_splits import TEMPORAL_EXPERIMENTS, get_temporal_split
-from lstm_baseline import ShapForwardWrapper
-from lstm_dataset import BasinWindowDataset
-from lstm_training import load_final_model, set_random_seed
-from standardize_lstm_data import (
+from workflow.experiment_splits import TEMPORAL_EXPERIMENTS, get_temporal_split
+from workflow.lstm_baseline import ShapForwardWrapper
+from workflow.lstm_dataset import BasinWindowDataset
+from workflow.lstm_training import load_final_model, set_random_seed
+from workflow.standardize_lstm_data import (
     DEFAULT_DATA_DIR,
     DEFAULT_FOLDS_FILE,
     DEFAULT_SCALERS_DIR,

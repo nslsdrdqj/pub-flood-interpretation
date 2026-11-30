@@ -8,7 +8,7 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 
-from state_probe_core import (ALPHAS, fit_climatology, mismatch_labels,
+from workflow.state_probe_core import (ALPHAS, fit_climatology, mismatch_labels,
                               ridge_fit, ridge_path, ridge_predict, seasonal_values)
 
 SWE = "snow_depth_water_equivalent_mean"

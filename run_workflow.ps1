@@ -43,7 +43,7 @@ function Invoke-PythonStep {
         [Parameter(Mandatory=$true)][string]$Label,
         [Parameter(Mandatory=$true)][string[]]$PythonArgs
     )
-    Write-Host "`n========== $Label ==========" -ForegroundColor Cyan
+    Write-Host "`n$Label" -ForegroundColor Cyan
     & $Python @PythonArgs
     if ($LASTEXITCODE -ne 0) {
         throw "$Label failed (exit code $LASTEXITCODE)"
@@ -58,9 +58,9 @@ if ($Scenarios.Count -eq 0 -or ($Scenarios | Where-Object { $_ -notin @("early_t
 }
 
 $null = Get-Command $Python -ErrorAction Stop
-Assert-File (Join-Path $ProjectDir "run_lstm.py")
-Assert-File (Join-Path $ProjectDir "standardize_lstm_data.py")
-Assert-File (Join-Path $ProjectDir "attribute_flood_peaks.py")
+Assert-File (Join-Path $ProjectDir "workflow\run_lstm.py")
+Assert-File (Join-Path $ProjectDir "workflow\standardize_lstm_data.py")
+Assert-File (Join-Path $ProjectDir "workflow\attribute_flood_peaks.py")
 Assert-File (Join-Path $ProjectDir "analysis\stage01_peak_attribution\build_allfold_pot_events.py")
 Assert-File (Join-Path $ProjectDir "analysis\stage01_peak_attribution\pack_allfold_attributions.py")
 Assert-File (Join-Path $ProjectDir "analysis\stage02_dtw_clustering\run_dtw_clustering.py")
@@ -85,15 +85,15 @@ try {
     if (-not $SkipTests) {
         Invoke-PythonStep "Unit tests" @(
             "-m", "unittest", "-v",
-            "test_standardization.py",
-            "test_lstm_pipeline.py",
-            "test_flood_peak_attribution.py"
+            "tests.test_standardization",
+            "tests.test_lstm_pipeline",
+            "tests.test_flood_peak_attribution"
         )
     }
 
     foreach ($Scenario in $Scenarios) {
         Invoke-PythonStep "Scalers: $Scenario (10 folds)" @(
-            (Join-Path $ProjectDir "standardize_lstm_data.py"),
+            "-m", "workflow.standardize_lstm_data",
             "--scenario", $Scenario,
             "--fold", "all",
             "--data-dir", $DataDir,
@@ -107,7 +107,7 @@ try {
         foreach ($Scenario in $Scenarios) {
             foreach ($Fold in $Folds) {
                 Invoke-PythonStep "Regional: $Scenario / Fold $Fold" @(
-                    (Join-Path $ProjectDir "run_lstm.py"), "regional",
+                    "-m", "workflow.run_lstm", "regional",
                     "--scenario", $Scenario,
                     "--fold", "$Fold",
                     "--fixed-epochs", "30",
@@ -121,7 +121,7 @@ try {
                 )
                 if (-not $RegionalOnly) {
                     Invoke-PythonStep "Local: $Scenario / Fold $Fold" @(
-                        (Join-Path $ProjectDir "run_lstm.py"), "local",
+                        "-m", "workflow.run_lstm", "local",
                         "--scenario", $Scenario,
                         "--fold", "$Fold",
                         "--fixed-epochs", "30",
@@ -159,8 +159,8 @@ try {
                 $EventsFile = Join-Path $EventsDir "$Scenario\fold_$($Fold.ToString('00'))_events.csv"
                 $Scopes = if ($RegionalOnly) { @("regional-unseen") } else { @("regional-unseen", "local") }
                 foreach ($Scope in $Scopes) {
-                    Invoke-PythonStep "GradientSHAP: $Scenario / Fold $Fold / $Scope" @(
-                        (Join-Path $ProjectDir "attribute_flood_peaks.py"),
+                    Invoke-PythonStep "Expected gradients: $Scenario / Fold $Fold / $Scope" @(
+                        "-m", "workflow.attribute_flood_peaks",
                         "--scope", $Scope,
                         "--scenario", $Scenario,
                         "--events-file", $EventsFile,

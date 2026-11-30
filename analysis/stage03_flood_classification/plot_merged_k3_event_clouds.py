@@ -369,7 +369,6 @@ def main() -> int:
             "The merged partition separates a temperature-richer long-memory class, a broad "
             "short-term precipitation class, and a distinct two-day-lag response class."
         ),
-        "figure_archetype": "quantitative grid",
         "backend": "Python/matplotlib",
         "n_events": int(len(assignments)),
         "n_basins": int(assignments["basin_id"].nunique()),

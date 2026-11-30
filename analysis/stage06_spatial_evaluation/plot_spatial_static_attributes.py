@@ -486,7 +486,6 @@ def main() -> int:
     panel_audit = plot_figure(joined, load_states(args.states), stats, args.output_dir)
     metadata = {
         "core_question": "How do basin-scale class proportions vary across space and static catchment attributes?",
-        "figure_archetype": "asymmetric mixed-modality figure",
         "backend": "Python/matplotlib", "size_mm": [183, 199],
         "n_basins": 370, "n_events": 46440, "class_event_counts": EXPECTED_COUNTS,
         "excluded_basins": 0, "excluded_events": 0, "downsampling": False,

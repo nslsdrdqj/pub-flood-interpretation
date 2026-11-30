@@ -1,4 +1,4 @@
-"""Recompute headline statistics and reproduce figures from archived source tables."""
+"""Recalculate statistics and generate figures from the supplied tables."""
 
 import argparse
 from pathlib import Path
@@ -16,11 +16,7 @@ def run(script, *args):
 
 def benchmark(output):
     import pandas as pd
-    from importlib import import_module
-
-    module_dir = ROOT / "analysis/stage05_physical_benchmark"
-    sys.path.insert(0, str(module_dir))
-    reference = import_module("run_benchmark")
+    from analysis.stage05_physical_benchmark import run_benchmark as reference
     events = pd.read_csv(DATA / "benchmark/events.csv", dtype={"basin_id": str},
                          float_precision="round_trip")
     features = ["rain_avg", "rain_max3", "melt_avg", "melt_max3", "antecedent_effective_rain",
@@ -38,13 +34,13 @@ def benchmark(output):
 def probe(output):
     import matplotlib.pyplot as plt
     import pandas as pd
-    from plot_unseen_probe_nse import make_figure
+    from workflow.plot_unseen_probe_nse import make_figure
 
     frame = pd.read_csv(DATA / "state_probes/source_data.csv",
                         dtype={"basin_id": str, "variant": str}, float_precision="round_trip")
     if len(frame) != 17760 or frame.value.notna().sum() != 15630:
         raise ValueError("Unexpected state-probe sample counts")
-    # The published four panels come from the first and third rows of this layout.
+    # Use the snow and soil moisture panels from the three-row layout.
     frame["panel"] = frame["source_panel"]
     fig = make_figure(frame, signed_log=True, methods=("Trained", "Random", "Mismatch"))
     plt.rcParams.update({"font.family": "sans-serif",

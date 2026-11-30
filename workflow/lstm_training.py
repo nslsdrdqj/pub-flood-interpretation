@@ -20,9 +20,9 @@ from torch import nn
 from torch.utils.data import DataLoader
 from tqdm.auto import tqdm
 
-from lstm_baseline import ModelConfig, StandardRainfallRunoffLSTM
-from lstm_dataset import BasinWindowDataset
-from standardize_lstm_data import FoldScaler
+from workflow.lstm_baseline import ModelConfig, StandardRainfallRunoffLSTM
+from workflow.lstm_dataset import BasinWindowDataset
+from workflow.standardize_lstm_data import FoldScaler
 
 
 _RECOVERABLE_CSVS = {"training_log.csv", "epoch_calibration_log.csv"}

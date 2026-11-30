@@ -8,7 +8,7 @@ import pandas as pd
 import torch
 from torch import nn
 
-from attribute_flood_peaks import (
+from workflow.attribute_flood_peaks import (
     _prediction_tolerance_mm_day,
     _sample_background,
     _stable_seed,

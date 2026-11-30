@@ -13,10 +13,10 @@ import numpy as np
 import torch
 from tqdm.auto import tqdm
 
-from experiment_splits import TEMPORAL_EXPERIMENTS, get_temporal_split
-from lstm_baseline import ModelConfig, ShapForwardWrapper, StandardRainfallRunoffLSTM
-from lstm_dataset import BasinWindowDataset
-from lstm_training import (
+from workflow.experiment_splits import TEMPORAL_EXPERIMENTS, get_temporal_split
+from workflow.lstm_baseline import ModelConfig, ShapForwardWrapper, StandardRainfallRunoffLSTM
+from workflow.lstm_dataset import BasinWindowDataset
+from workflow.lstm_training import (
     KRATZERT_2019_FIXED_EPOCHS,
     KRATZERT_2019_LR_SCHEDULE,
     KRATZERT_2019_STRATEGY_ID,
@@ -30,7 +30,7 @@ from lstm_training import (
     train_fixed_epochs,
     train_select_on_test,
 )
-from standardize_lstm_data import (
+from workflow.standardize_lstm_data import (
     DEFAULT_DATA_DIR,
     DEFAULT_FOLDS_FILE,
     DEFAULT_SCALERS_DIR,

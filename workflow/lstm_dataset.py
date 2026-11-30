@@ -11,7 +11,7 @@ import numpy as np
 import torch
 from torch.utils.data import Dataset
 
-from standardize_lstm_data import FoldDataProcessor, PreparedBasin
+from workflow.standardize_lstm_data import FoldDataProcessor, PreparedBasin
 
 
 @dataclass(frozen=True)

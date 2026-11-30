@@ -20,13 +20,13 @@ import pandas as pd
 from threadpoolctl import threadpool_limits
 from tqdm.auto import tqdm
 
-from experiment_splits import get_temporal_split
-from paired_attribution_core import atomic_csv, atomic_json, fingerprint, sha256
-from plot_state_probe_results import configure as configure_base, describe, draw_group, limits
-from standardize_lstm_data import FoldDataProcessor
-from state_probe_core import SEEDS, baseline_features, fit_task, scores
+from workflow.experiment_splits import get_temporal_split
+from workflow.paired_attribution_core import atomic_csv, atomic_json, fingerprint, sha256
+from workflow.plot_state_probe_results import configure as configure_base, describe, draw_group, limits
+from workflow.standardize_lstm_data import FoldDataProcessor
+from workflow.state_probe_core import SEEDS, baseline_features, fit_task, scores
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parents[1]
 STAGE = ROOT / "outputs/state_probing/three_targets"
 TARGETS = ("swe_log", "precip_day", "soil")
 CLASS_FOR = {"swe_log": 1, "precip_day": 2, "soil": 3}
@@ -419,7 +419,7 @@ def main(argv=None):
         "selected_events_sha256":sha256(source/"selected_events.csv"),"target":"same-day CAMELS precipitation, original imputed model input",
         "task":"anomaly","window_rows":365,"no_storage_refits":True,"no_state_extraction":True,
         "selected_basins":ids,"scenarios":list(SCENARIOS),"smoke_basins":args.smoke_basins,
-        "sources":{name:sha256(project/name) for name in ["run_state_probe_three_targets.py","plot_state_probe_results.py"]}}
+        "sources":{name:sha256(project/name) for name in ["workflow/run_state_probe_three_targets.py","workflow/plot_state_probe_results.py"]}}
     stamp=fingerprint(settings)
     cfgpath=output/"run_config.json"
     if cfgpath.exists() and json.loads(cfgpath.read_text())["config_hash"]!=stamp:

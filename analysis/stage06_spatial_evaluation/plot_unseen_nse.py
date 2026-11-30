@@ -1,10 +1,4 @@
-"""Figure 00: basin-wise mean ordinary Test NSE, map and empirical CDF.
-
-Figure contract: describe the spatial pattern and distribution of existing
-Regional-unseen performance, not a new experiment or model-selection step.
-Style-only inheritance from retained figures; quantitative-grid archetype.
-The display subset is explicit and all 531 original basin pairs are exported.
-"""
+"""Map basin-level test NSE and plot its empirical cumulative distribution."""
 
 from pathlib import Path
 import argparse

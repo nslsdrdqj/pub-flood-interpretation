@@ -15,11 +15,11 @@ from matplotlib.ticker import FixedLocator, MaxNLocator, FuncFormatter
 import numpy as np
 import pandas as pd
 
-from paired_attribution_core import atomic_csv, atomic_json, sha256
-from plot_state_probe_results import configure, describe, jitter
-from plot_unseen_mechanism_probe import COLORS, PANELS, ROLES, check_figure
+from workflow.paired_attribution_core import atomic_csv, atomic_json, sha256
+from workflow.plot_state_probe_results import configure, describe, jitter
+from workflow.plot_unseen_mechanism_probe import COLORS, PANELS, ROLES, check_figure
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parents[1]
 STAGE = ROOT / "outputs/state_probing"
 SOURCE = STAGE / "received_full_20261019"
 G_SOURCE = STAGE / "outputs_pooled_directions_20261019/source_data.csv"

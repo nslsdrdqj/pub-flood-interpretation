@@ -18,20 +18,20 @@ import torch
 from threadpoolctl import threadpool_limits
 from tqdm.auto import tqdm
 
-from experiment_splits import get_temporal_split
-from hydrologic_response_core import SWE, caravan_index, read_physical
-from lstm_baseline import StandardRainfallRunoffLSTM
-from lstm_training import load_final_model
-from paired_attribution_core import atomic_csv, atomic_json, fingerprint, regional_seen_fold, sha256
-from rain_runoff_probe_core import (VERSION, VARIANTS, METHODS, SETTINGS, EventTargets,
+from workflow.experiment_splits import get_temporal_split
+from workflow.hydrologic_response_core import SWE, caravan_index, read_physical
+from workflow.lstm_baseline import StandardRainfallRunoffLSTM
+from workflow.lstm_training import load_final_model
+from workflow.paired_attribution_core import atomic_csv, atomic_json, fingerprint, regional_seen_fold, sha256
+from workflow.rain_runoff_probe_core import (VERSION, VARIANTS, METHODS, SETTINGS, EventTargets,
     daily_frame, rain_events, response_end, fit_event_readouts, score_readouts)
-from run_paired_attribution import checkpoint_paths, validate_checkpoint
-from run_state_probe_demo import clean, save_npz
-from run_state_probe_three_targets import load_events, validate_config, verify_files
-from standardize_lstm_data import FoldDataProcessor, read_basin_frame
-from state_probe_core import SEEDS, baseline_features, extract_states
+from workflow.run_paired_attribution import checkpoint_paths, validate_checkpoint
+from workflow.run_state_probe_demo import clean, save_npz
+from workflow.run_state_probe_three_targets import load_events, validate_config, verify_files
+from workflow.standardize_lstm_data import FoldDataProcessor, read_basin_frame
+from workflow.state_probe_core import SEEDS, baseline_features, extract_states
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parents[1]
 STAGE = ROOT/"outputs/state_probing"
 SCENARIOS = ("early_to_late", "late_to_early")
 ROLES = ("regional", "local")
@@ -305,7 +305,7 @@ def main(argv=None):
     args.runs_dir = ROOT/"runs"
     processors = {s: FoldDataProcessor(ROOT/"sourceData", ROOT/"folds.csv", ROOT/"scalers", get_temporal_split(s)) for s in SCENARIOS}
     physical = caravan_index(args.caravan_dir, set(ids))
-    sources = ["rain_runoff_probe_core.py", "run_rain_runoff_probe.py", "plot_rain_runoff_probe.py"]
+    sources = ["workflow/rain_runoff_probe_core.py", "workflow/run_rain_runoff_probe.py", "workflow/plot_rain_runoff_probe.py"]
     settings = dict(version=VERSION, source_config_hash=config["config_hash"], source_config_sha256=sha256(args.source_dir/"run_config.json"),
         events_sha256=sha256(args.source_dir/"selected_events.csv"), selected_basins=ids, scenarios=list(SCENARIOS),
         smoke_basins=args.smoke_basins, definitions=SETTINGS, variants=VARIANTS, device=args.device, batch_size=args.batch_size,
@@ -375,7 +375,7 @@ def main(argv=None):
         n_peak_coverage_rows=len(all_coverage), n_test_event_variant_rows=len(all_labels), cached_jobs=cached,
         elapsed_seconds_before_plotting=time.perf_counter()-started, no_Q_training=True, no_SHAP_recalculation=True,
         no_event_sampling=True, state_time="one day before rainfall starts", no_original_results_overwritten=True))
-    from plot_rain_runoff_probe import summarize
+    from workflow.plot_rain_runoff_probe import summarize
     summarize(args.output_dir)
     for name in ("PROTOCOL.md", "FIGURE_CONTRACT.md"):
         (args.output_dir/name).write_bytes((STAGE/name).read_bytes())

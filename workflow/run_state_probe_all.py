@@ -18,19 +18,19 @@ import torch
 from threadpoolctl import threadpool_limits
 from tqdm.auto import tqdm
 
-from experiment_splits import get_temporal_split
-from hydrologic_response_core import caravan_index
-from lstm_training import load_final_model
-from paired_attribution_core import (SCENARIOS, atomic_csv, atomic_json, basin_id,
+from workflow.experiment_splits import get_temporal_split
+from workflow.hydrologic_response_core import caravan_index
+from workflow.lstm_training import load_final_model
+from workflow.paired_attribution_core import (SCENARIOS, atomic_csv, atomic_json, basin_id,
     fingerprint, load_catalog, regional_seen_fold, sha256)
-from run_paired_attribution import checkpoint_paths, validate_checkpoint
-from run_state_probe_demo import SOURCES, build_cache, clean, fit_basin, verify_completion
-from standardize_lstm_data import FoldDataProcessor
-from state_probe_core import ALPHAS, SEEDS, VERSION
+from workflow.run_paired_attribution import checkpoint_paths, validate_checkpoint
+from workflow.run_state_probe_demo import SOURCES, build_cache, clean, fit_basin, verify_completion
+from workflow.standardize_lstm_data import FoldDataProcessor
+from workflow.state_probe_core import ALPHAS, SEEDS, VERSION
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parents[1]
 STAGE = ROOT / "outputs/state_probing"
-EXTRA_SOURCES = ("run_state_probe_all.py", "plot_state_probe_all.py")
+EXTRA_SOURCES = ("workflow/run_state_probe_all.py", "workflow/plot_state_probe_all.py")
 OUTPUT_FILES = ("states.npz", "endpoints.csv", "extraction.json", "metrics.csv",
                 "predictions.csv", "cv.csv", "support.csv", "readouts.json")
 
@@ -201,7 +201,7 @@ def summarize(args):
     atomic_csv(args.output_dir / "summary.csv", summary)
     # Never concatenate every long prediction table into RAM or duplicate it on disk.
     # Per-job predictions remain in the archive and are the source for subsequent work.
-    from plot_state_probe_all import plot_outputs
+    from workflow.plot_state_probe_all import plot_outputs
     plot_outputs(args.output_dir)
     archive = args.output_dir.parent / (args.output_dir.name + "_results.zip")
     paths = sorted(p for p in args.output_dir.rglob("*") if p.is_file() and p.suffix in (".csv", ".json", ".md", ".png", ".pdf", ".svg"))
