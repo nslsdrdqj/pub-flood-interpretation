@@ -17,6 +17,7 @@ from tqdm import tqdm
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 REFERENCE = HERE / "reference"
+SOURCE_TRENDS = ROOT / "data/source_data/trends"
 
 import trend_reference as reference
 
@@ -128,14 +129,15 @@ def main():
     args = parser.parse_args()
     output = args.output_dir.resolve()
     output.mkdir(parents=True, exist_ok=True)
-    protected_files = REFERENCE.rglob("*")
+    protected_files = [*REFERENCE.glob("*.csv"), *SOURCE_TRENDS.glob("min_*/*_basin_trends.csv")]
     protected = {str(p): reference.sha(p) for p in protected_files if p.is_file()}
-    inputs = [HERE / "inputs" / name for name in
-              ("event_assignments.csv", "observed_peak_events_46440.csv", "basin_coordinates.csv")]
-    input_hashes = {str(p): reference.sha(p) for p in inputs}
-    events = intensity.load_assignments(inputs[0])
-    events, _ = intensity.attach_peaks(events, intensity.load_peak_table(inputs[1]), False)
-    coordinates = pd.read_csv(inputs[2], dtype={"basin_id": str})
+    catalog = ROOT / "data/flood_events.csv"
+    coordinate_table = HERE / "inputs/basin_coordinates.csv"
+    inputs = (catalog, coordinate_table)
+    input_hashes = {str(path): reference.sha(path) for path in inputs}
+    events = intensity.load_assignments(catalog)
+    events, _ = intensity.attach_peaks(events, intensity.load_peak_table(catalog), False)
+    coordinates = pd.read_csv(coordinate_table, dtype={"basin_id": str})
     coordinates["basin_id"] = intensity.normalize_ids(coordinates.basin_id)
     annual_f = frequency.share_annual_table(events)
     annual_i, full_pooled_i = intensity.annual_tables(events)
@@ -154,7 +156,8 @@ def main():
         mapped_i, _ = intensity.compute_trends(annual_i, full_pooled_i.copy(), {c: threshold for c in CLASSES})
         memberships = {}
         for metric, mapped in (("frequency", mapped_f), ("mean_intensity", mapped_i)):
-            previous = pd.read_csv(REFERENCE / f"min_{threshold:02d}/basin_{metric}_trends.csv", dtype={"basin_id": str})
+            source_file = SOURCE_TRENDS / f"min_{threshold:02d}" / f"{metric}_basin_trends.csv"
+            previous = pd.read_csv(source_file, dtype={"basin_id": str})
             pd.testing.assert_frame_equal(mapped, previous, check_dtype=False, rtol=1e-11, atol=1e-13)
             membership = retained_membership(mapped, threshold, metric)
             selected = filter_events(events, membership)

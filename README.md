@@ -15,7 +15,7 @@ The study evaluates daily streamflow models across 531 CAMELS basins using ten-f
 | [05](analysis/stage05_physical_benchmark) | Compute event-based physical labels and agreement |
 | [06](analysis/stage06_spatial_evaluation) | Evaluate held-out basin performance and flood distributions |
 | [07](analysis/stage07_temporal_trends) | Estimate frequency and peak streamflow trends |
-| [08](analysis/stage08_state_probing) | Probe frozen LSTM states using the fixed event inputs and scaler references |
+| [08](analysis/stage08_state_probing) | Store scaler compatibility references for frozen-state probing |
 
 ## Quick reproduction
 
@@ -24,7 +24,7 @@ Use Python 3.9 or 3.10. Run the following commands from the repository root.
     python -m pip install -r requirements-analysis.txt
     python reproduce.py all
 
-This regenerates the PUB performance, spatial, trend, and state-probe figures from archived results. It also recomputes the physical benchmark labels and agreement from eight archived event-level features. Use `--statistics-only` to skip rendering the multi-page trend comparison. Generated figures and reports are written to the local outputs directory. The physical-context event clouds require daily physical series and attribution arrays from the full workflow.
+This regenerates the PUB performance, spatial, trend, and state-probe figures from archived results. It also recomputes the physical benchmark labels and agreement from eight archived event-level features. Use `--statistics-only` to skip rendering the multi-page trend comparison. Generated figures and reports are written to the local outputs directory. The physical-context event clouds require daily physical series and attribution arrays from the full workflow. Trend statistics and trailing 360-day series are regenerated from the shared event catalog.
 
 ## Full experiment
 
@@ -61,7 +61,7 @@ The independent event benchmark is adapted from [Zhang et al. (2022)](https://do
 
 ### 4. Probe frozen states
 
-Run `run_state_probe_all.py run`, `run_aligned_physical_probe.py`, `run_rain_runoff_probe.py`, and `run_unseen_mechanism_probe.py` in that order. Each takes `--caravan-dir`, and the default output directories feed the next stage. This branch uses the saved regional holdout and local checkpoints and the archived event definitions. The frozen regional encoder excludes target-basin streamflow. The readouts use target-basin ERA5-Land physical labels during fitting and are evaluated on the opposite period.
+Run `run_state_probe_all.py run`, `run_aligned_physical_probe.py`, `run_rain_runoff_probe.py`, and `run_unseen_mechanism_probe.py` in that order. Each takes `--caravan-dir`, and the default output directories feed the next stage. This branch uses the saved regional holdout and local checkpoints, the shared [event catalog](data/flood_events.csv), and the fixed 370-basin list. The frozen regional encoder excludes target-basin streamflow. The readouts use target-basin ERA5-Land physical labels during fitting and are evaluated on the opposite period.
 
 ## Rights
 

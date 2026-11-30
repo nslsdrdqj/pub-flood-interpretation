@@ -127,7 +127,8 @@ def peaks_from_daily(events: pd.DataFrame, directory: Path) -> tuple[pd.DataFram
 
 def attach_peaks(events: pd.DataFrame, peaks: pd.DataFrame, allow_partial: bool
                  ) -> tuple[pd.DataFrame, pd.DataFrame]:
-    merged = events.merge(peaks, on="event_id", how="left", validate="one_to_one")
+    assignments = events.drop(columns=["observed_peak_mm_day"], errors="ignore")
+    merged = assignments.merge(peaks, on="event_id", how="left", validate="one_to_one")
     values = merged.observed_peak_mm_day.to_numpy(float)
     merged["peak_available"] = np.isfinite(values) & (values > 0)
     audit = merged.groupby("basin_id", as_index=False).agg(
@@ -411,7 +412,7 @@ def draw_figure(mapped, pooled, daily, overall, coordinates, states_path, output
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--assignments", type=Path, default=STAGE / "data/event_assignments.csv")
+    parser.add_argument("--assignments", type=Path, default=STAGE.parents[1] / "data/flood_events.csv")
     source = parser.add_mutually_exclusive_group()
     source.add_argument("--events-table", type=Path)
     source.add_argument("--daily-dir", type=Path)
@@ -424,7 +425,7 @@ def main():
     coverage = pd.DataFrame()
     events_table = args.events_table
     if events_table is None and args.daily_dir is None:
-        cached_peaks = STAGE / "data/observed_peak_events_46440.csv"
+        cached_peaks = STAGE.parents[1] / "data/flood_events.csv"
         if cached_peaks.is_file():
             events_table = cached_peaks
     if events_table:

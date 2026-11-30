@@ -98,7 +98,7 @@ def load_events(source, protocol, project):
     for scenario in SCENARIOS:
         if set(events.loc[events.scenario.eq(scenario), "basin_id"]) != set(protocol["selected_basins"]):
             raise ValueError("Original event cohort has incomplete basin/direction coverage")
-    original_catalog=project/"analysis/stage08_state_probing/inputs/events_370.csv"
+    original_catalog=project/"data/flood_events.csv"
     if not original_catalog.exists() or sha256(original_catalog)!=protocol["inputs"]["events"]:
         raise ValueError("Original input event catalog is missing/changed; preserve the fixed original catalog")
     reference=pd.read_csv(original_catalog,dtype={"basin_id":str}).set_index("event_id")
