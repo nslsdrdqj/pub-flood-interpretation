@@ -133,6 +133,7 @@ def classify(features):
                 v["longterm_rain_mean"], v["longterm_soil_mean"]) <= 0:
         return "数据不足", "", ""
     p, p3, p0 = v["rain_avg"], v["rain_max3"], v["longterm_rain_mean"]
+    # The benchmark uses distinct rainfall thresholds in the snowmelt branch.
     if v["melt_avg"] >= 0.28 * p0:
         melt = v["melt_avg"] > 1.45 * p or v["melt_max3"] > 5.14 * p
         rain = p > 2.32 * p0 or p3 > 6.26 * p0

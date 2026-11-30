@@ -74,6 +74,7 @@ def pooled_sources(events, membership, original_start):
         part["n_selected_basins"] = counts[c]
         part["n_events_360d_total"] = part.n_events.rolling(360, min_periods=360).sum()
         part["peak_sum_360d_mm_day"] = part.peak_sum_mm_day.rolling(360, min_periods=360).sum()
+        # Divide summed peaks by event count so every event has the same weight.
         part["mean_peak_360d_mm_day"] = part.peak_sum_360d_mm_day / part.n_events_360d_total.replace(0, np.nan)
         parts.append(part)
     return annual_f, annual_i, pd.concat(parts, ignore_index=True), overall_f
@@ -159,6 +160,7 @@ def main():
             source_file = SOURCE_TRENDS / f"min_{threshold:02d}" / f"{metric}_basin_trends.csv"
             previous = pd.read_csv(source_file, dtype={"basin_id": str})
             pd.testing.assert_frame_equal(mapped, previous, check_dtype=False, rtol=1e-11, atol=1e-13)
+            # The map and aggregate trend use the same basins for each flood type.
             membership = retained_membership(mapped, threshold, metric)
             selected = filter_events(events, membership)
             pooled_f, pooled_i, daily, overall_f = pooled_sources(selected, membership, original_start)

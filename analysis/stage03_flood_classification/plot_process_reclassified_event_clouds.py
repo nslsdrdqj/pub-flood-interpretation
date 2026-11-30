@@ -131,6 +131,7 @@ def build_reclassification(
     if set(swe["event_id"]) != set(result.loc[old_c1, "event_id"]):
         raise ValueError("SWE screening events do not exactly match original C1")
 
+    # Physical refinement updates the mixed attribution group only.
     result["new_class"] = result["original_class"].astype(int)
     result["reassignment_reason"] = "original_class_retained"
 
@@ -158,6 +159,7 @@ def build_reclassification(
         residual_mask, "remaining_mechanism_category"
     ]
 
+    # Events with limited physical data retain their original assignment.
     insufficient_mask = old_c1 & result["swe_screen_category"].eq("insufficient_data")
     result.loc[insufficient_mask, "new_class"] = 1
     result.loc[insufficient_mask, "reassignment_reason"] = "insufficient_data"

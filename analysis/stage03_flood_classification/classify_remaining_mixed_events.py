@@ -350,6 +350,7 @@ def classify_events(
     wet = eligible & (wetness >= wet_soil_percentile)
     strong_rain = eligible & (rain >= high_rain_percentile)
     moderate_rain = eligible & (rain >= moderate_rain_percentile)
+    # Preserve rain on wet soil as a separate diagnostic for the final assignment.
     compound = wet & moderate_rain
     strong_only = strong_rain & ~compound
     wet_only = wet & ~moderate_rain
