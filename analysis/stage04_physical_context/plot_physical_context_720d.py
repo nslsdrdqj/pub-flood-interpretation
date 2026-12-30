@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""Plot 720-day SWE/wetness context above unchanged 60-day P/T attributions.
+"""Figure 3. Match daily physical histories to the final 60 input lags.
 
 Only C1 and C3 physical histories are re-extracted from daily Caravan files.
 C2 uses the saved 60-day precipitation data and its earlier IQR rendering.
@@ -20,7 +20,10 @@ from matplotlib.transforms import offset_copy
 import numpy as np
 import pandas as pd
 
-from plot_physical_context import SWE, caravan_files, physical_series, read_daily
+if __package__:
+    from .plot_physical_context import SWE, caravan_files, physical_series, read_daily
+else:
+    from plot_physical_context import SWE, caravan_files, physical_series, read_daily
 
 
 LONG_DAYS = 720
@@ -152,8 +155,7 @@ def add_event_cloud(ax: plt.Axes, x: np.ndarray, curves: np.ndarray,
 
 def make_figure(
     profiles60: pd.DataFrame, profiles720: pd.DataFrame, counts: pd.DataFrame,
-    classes: np.ndarray, physical60: np.ndarray, physical720: np.ndarray,
-    attribution: np.ndarray,
+    classes=None, physical60=None, physical720=None, attribution=None,
 ) -> tuple[plt.Figure, list[dict]]:
     plt.rcParams.update({
         "font.family": "sans-serif",
@@ -167,8 +169,8 @@ def make_figure(
         "axes.linewidth": .75,
         "pdf.fonttype": 42, "svg.fonttype": "none",
     })
-    fig = plt.figure(figsize=(7.2, 8.9), facecolor="white")
-    rows = fig.add_gridspec(3, 1, left=.15, right=.84, top=.925, bottom=.06, hspace=.36)
+    fig = plt.figure(figsize=(6.65, 9.56), facecolor="white")
+    rows = fig.add_gridspec(3, 1, left=.11, right=.89, top=.966, bottom=.045, hspace=.42)
     audit = []
     for position, cluster in enumerate((1, 2, 3)):
         long = cluster in (1, 3)
@@ -179,9 +181,11 @@ def make_figure(
         x = selected["lag_day"].to_numpy(dtype=int)
         if not np.array_equal(x, np.arange(days, 0, -1)):
             raise ValueError(f"C{cluster} physical profile does not cover 1..{days}")
-        mask = (classes == cluster) & np.isfinite(physical60).any(axis=1)
-        curves = (physical720 if long else physical60)[mask]
-        attributed = attribution[mask]
+        show_events = classes is not None
+        if show_events:
+            mask = (classes == cluster) & np.isfinite(physical60).any(axis=1)
+            curves = (physical720 if long else physical60)[mask]
+            attributed = attribution[mask]
         pair = rows[position].subgridspec(2, 1, height_ratios=[1.0, .67], hspace=.42)
         physical_ax = fig.add_subplot(pair[0])
         attr_ax = fig.add_subplot(pair[1])
@@ -196,21 +200,24 @@ def make_figure(
                  ha="left", va="bottom", fontsize=HEADER_FONT_SIZE,
                  fontweight="normal")
 
-        # Restore the original v6 C2 precipitation layer; leave C1/C3 as v12.
+        # The archive contains quantiles. Individual traces require a full run.
         if cluster == 2:
             physical_ax.fill_between(
                 x, selected["physical_q25"].to_numpy(float),
                 selected["physical_q75"].to_numpy(float),
                 color="#8A929B", alpha=.18, linewidth=0, zorder=0,
             )
-            add_event_cloud(physical_ax, x, curves, "#697583",
-                            min(.035, max(.003, 120.0 / len(curves))), .28)
         else:
-            add_event_cloud(physical_ax, x, curves, "#9AA5B0", .03, .23)
+            physical_ax.axvspan(.5, 60.5, facecolor="#79B9E2", alpha=.32,
+                                edgecolor="#708C9E", linewidth=.5, zorder=1.5)
+        if show_events:
+            if cluster == 2:
+                add_event_cloud(physical_ax, x, curves, "#697583", .0118, .28)
+            else:
+                add_event_cloud(physical_ax, x, curves, "#9AA5B0", .018, .23)
         physical_ax.plot(x, selected["physical_median"].to_numpy(float),
                          color="#303943", lw=1.75, zorder=2)
         physical_ax.set_ylabel(PHYSICAL_LABELS[cluster], labelpad=6)
-        finite = curves[np.isfinite(curves)]
         if cluster == 1:
             physical_ax.set_ylim(0, 200)
             physical_ax.set_yticks([0, 50, 100, 150, 200])
@@ -218,16 +225,19 @@ def make_figure(
             physical_ax.set_ylim(0, 1)
             physical_ax.set_yticks([0, .2, .4, .6, .8, 1.0])
         else:
-            physical_ax.set_ylim(0, max(1.0, float(np.quantile(finite, .995)) * 1.08))
-        lower, upper = physical_ax.get_ylim()
-        audit.append({
-            "class": cluster, "physical_window_days": days,
-            "n_events": len(curves), "n_event_days": len(finite),
-            "physical_n_at_lag_720": int(np.isfinite(curves[:, 0]).sum()) if long else None,
-            "physical_n_at_lag_1": int(np.isfinite(curves[:, -1]).sum()),
-            "axis_min": lower, "axis_max": upper,
-            "clipped_event_days": int(((finite < lower) | (finite > upper)).sum()),
-        })
+            physical_ax.set_ylim(0, 61.55)
+            physical_ax.set_yticks([0, 20, 40, 60])
+        if show_events:
+            finite = curves[np.isfinite(curves)]
+            lower, upper = physical_ax.get_ylim()
+            audit.append({
+                "class": cluster, "physical_window_days": days,
+                "n_events": len(curves), "n_event_days": len(finite),
+                "physical_n_at_lag_720": int(np.isfinite(curves[:, 0]).sum()) if long else None,
+                "physical_n_at_lag_1": int(np.isfinite(curves[:, -1]).sum()),
+                "axis_min": lower, "axis_max": upper,
+                "clipped_event_days": int(((finite < lower) | (finite > upper)).sum()),
+            })
 
         attr_lines = []
         x_attr = np.arange(SHORT_DAYS, 0, -1)
@@ -238,27 +248,30 @@ def make_figure(
             (("P", "#2F5FBF"), ("T", "#D73A33"))
         ):
             background = "#A9C0EA" if feature == "P" else "#EEC0BB"
-            add_event_cloud(attr_ax, x_attr, attributed[:, :, feature_index],
-                            background, .03, .28)
+            if show_events:
+                add_event_cloud(attr_ax, x_attr, attributed[:, :, feature_index],
+                                background, .017, .24)
             line, = attr_ax.plot(x_attr, selected_attr[f"{feature}_median"].to_numpy(float),
                                  color=color, lw=1.75, zorder=2)
             attr_lines.append(line)
-        attr_ax.set_ylim(0, .5)
-        attr_ax.set_yticks([0, .25, .5])
+        # Clip only the view. The median includes every eligible event.
+        limit = .05 if cluster == 1 else .30
+        attr_ax.set_ylim(0, limit)
+        attr_ax.set_yticks([0, limit / 2, limit])
         attr_ax.yaxis.tick_right()
         attr_ax.yaxis.set_label_position("right")
-        attr_ax.set_ylabel("Normalized absolute SHAP values", labelpad=6)
+        attr_ax.set_ylabel("Absolute attribution share", labelpad=6)
         if position == 0:
-            attr_ax.legend(attr_lines, ["Precipitation", "Temperature"],
+            attr_ax.legend(attr_lines, ["Precipitation", "Air temperature"],
                            loc="upper left", bbox_to_anchor=(.015, .96),
                            ncol=2, frameon=False, handlelength=2)
 
-        physical_ax.set_xlim(days, -3 if not long else -25)
+        physical_ax.set_xlim(days, 1 - .015 * days)
         physical_ax.set_xticks([720, 540, 360, 180, 60, 1] if long else [60, 45, 30, 15, 1])
-        physical_ax.set_xlabel("Days before flow peaks", labelpad=1)
-        attr_ax.set_xlim(SHORT_DAYS, -3)
+        physical_ax.set_xlabel("Calendar day (1 = peak date)", labelpad=1)
+        attr_ax.set_xlim(SHORT_DAYS, .1)
         attr_ax.set_xticks([60, 45, 30, 15, 1])
-        attr_ax.set_xlabel("Days before flow peaks", labelpad=1)
+        attr_ax.set_xlabel("Input lag (1 = peak date)", labelpad=1)
         for ax in (physical_ax, attr_ax):
             ax.tick_params(length=3)
             for spine in ax.spines.values():
@@ -267,6 +280,16 @@ def make_figure(
         attr_ax.spines["top"].set_visible(False)
 
     return fig, audit
+
+
+def plot_profiles(directory, output):
+    """Redraw the medians and rainfall IQR without daily arrays."""
+    short, counts = load_summaries(directory)
+    long = pd.read_csv(directory / "physical_profiles_720d.csv")
+    fig, _ = make_figure(short, long, counts)
+    output.mkdir(parents=True, exist_ok=True)
+    fig.savefig(output / "figure_3_profiles.pdf", bbox_inches="tight")
+    plt.close(fig)
 
 
 def main() -> int:
@@ -305,12 +328,12 @@ def main() -> int:
     pd.DataFrame(audit).to_csv(args.output_dir / "physical_context_720d_manuscript_qa.csv",
                                index=False)
     (args.output_dir / "physical_context_720d_manuscript_metadata.json").write_text(
-        json.dumps({"long_days": LONG_DAYS, "attribution_days": SHORT_DAYS,
+        json.dumps({"long_days": LONG_DAYS, "attribution_steps": SHORT_DAYS,
                     "long_classes": [1, 3], "precipitation_class_days": SHORT_DAYS,
                     "long_window_missing_day_policy": "keep eligible 60-day events; missing daily values remain NaN",
                     "long_window_source": "daily Caravan SWE and monthly-percentile soil wetness",
-                    "c2_style": "v6 event cloud plus IQR",
-                    "c3_style": "original neutral-gray event cloud plus charcoal median",
+                    "c2_style": "event cloud plus IQR",
+                    "c3_style": "event cloud and median",
                     "swe_display_range_mm": [0, 200],
                     "soil_wetness_display_range_percentile": [0, 1],
                     "font_family": "Arial with Helvetica/DejaVu Sans fallback",
