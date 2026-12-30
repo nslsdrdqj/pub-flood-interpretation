@@ -202,12 +202,12 @@ def main():
                    "slope_per_decade", "p_hac_lag1"]].to_string(index=False), flush=True)
     text_qa, pages = [], []
     if not args.statistics_only:
-        native_book = output / "figure4_matched_pooled_threshold_comparison_native.pdf"
+        native_book = output / "figures_5_6_thresholds_native.pdf"
         with PdfPages(native_book) as pdf:
             progress = tqdm(total=10, desc="Render matched left/right figures", unit="figure")
             for threshold in THRESHOLDS:
                 folder = output / f"min_{threshold:02d}"
-                for metric, figure in (("frequency", "4_1"), ("mean_intensity", "4_2")):
+                for metric, figure in (("frequency", "5"), ("mean_intensity", "6")):
                     mapped, pooled, daily, overall, membership = runs[(threshold, metric)]
                     counts = membership.groupby("class_id").basin_id.nunique().to_dict()
                     pdf.attach_note(f"Figure {figure}; minimum {threshold} events/basin/class in WY1982-2010; "
@@ -226,13 +226,18 @@ def main():
                     pages.append((threshold, figure, metric))
                     progress.update()
             progress.close()
-        final_book = output / "figure4_matched_pooled_threshold_comparison.pdf"
+        final_book = output / "figures_5_6_thresholds.pdf"
         with fitz.open(native_book) as doc:
             doc.set_toc([[1, f"Minimum {t} events | Figure {figure} | Matched class-specific basins", i + 1]
                          for i, (t, figure, _) in enumerate(pages)])
             doc.set_page_labels([{"startpage": i, "prefix": f"min{t}_fig{figure}_", "style": "D", "firstpagenum": 1}
                                  for i, (t, figure, _) in enumerate(pages)])
             for i, page in enumerate(doc):
+                threshold, figure, metric = pages[i]
+                if threshold == 20:
+                    with fitz.open() as primary:
+                        primary.insert_pdf(doc, from_page=i, to_page=i, links=False, annots=False)
+                        primary.save(output / f"figure_{figure}.pdf", garbage=4, deflate=True)
                 sizes = sorted({round(span["size"], 3) for block in page.get_text("dict")["blocks"]
                                 for line in block.get("lines", []) for span in line["spans"]})
                 if not set(sizes) <= {7., 9.}:

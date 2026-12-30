@@ -453,7 +453,7 @@ def plot_figure(data: pd.DataFrame, states: list, stats: pd.DataFrame,
                                         min(t.get_window_extent(renderer).y0 for t in headings_text[row])
                                         - map_axes[row].get_window_extent(renderer).y1) / fig.dpi * 25.4,
                                     colorbar_ticks=[0, .5, 1])
-    stem = output_dir / "3_flood_class_spatial_static_attributes"
+    stem = output_dir / "figure_4"
     fig.savefig(stem.with_suffix(".png"), dpi=400, facecolor="white", bbox_inches="tight", pad_inches=1 / 25.4)
     fig.savefig(stem.with_suffix(".pdf"), facecolor="white", bbox_inches="tight", pad_inches=1 / 25.4)
     fig.savefig(stem.with_suffix(".svg"), facecolor="white", bbox_inches="tight", pad_inches=1 / 25.4)

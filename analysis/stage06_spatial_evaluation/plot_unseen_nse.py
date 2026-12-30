@@ -18,7 +18,7 @@ import shapefile
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
-STEM = "00_unseen_nse_performance"
+STEM = "figure_2"
 
 
 def load_data(path):

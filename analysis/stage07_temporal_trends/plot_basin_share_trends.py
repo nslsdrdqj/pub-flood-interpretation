@@ -267,7 +267,7 @@ def plot_figure(mapped: pd.DataFrame, daily: pd.DataFrame, annual: pd.DataFrame,
         for spine in left.spines.values():
             spine.set_visible(False)
         label = label.replace("Precipitation-dominated floods", "Recent precipitation-dominated floods")
-        label = label.replace("Soil-moisture", "Soil moisture")
+        label = label.replace("Soil-moisture", "Excess soil moisture")
         left.set_title(f"({chr(97 + i * 2)})", loc="left", fontsize=9, fontweight="bold", pad=7)
         left.annotate(label, xy=(0, 1), xycoords="axes fraction", xytext=(16, 7),
                       textcoords="offset points", fontsize=7, fontweight="normal", va="baseline")
@@ -285,7 +285,10 @@ def plot_figure(mapped: pd.DataFrame, daily: pd.DataFrame, annual: pd.DataFrame,
                       facecolors="white", edgecolors=COLORS[class_id], linewidths=0.7, zorder=4)
         right.plot(valid.annual_point_date, valid.fitted_annual_count, color="#252B33", linewidth=1.25, linestyle="--")
         row = overall.loc[overall.class_id == class_id].iloc[0]
-        annotation = f"Slope = {row.slope_events_per_decade:+.2f} events/decade; p = {row.p_hac_lag1:.3f}"
+        # Three decimals round the recent precipitation result up to 0.050.
+        p = row.p_hac_lag1
+        precision = 4 if round(p, 3) == .05 else 3
+        annotation = f"Slope = {row.slope_events_per_decade:+.2f} events/decade; p = {p:.{precision}f}"
         if pooled_basin_counts is not None:
             annotation += f"\nn = {pooled_basin_counts[class_id]} basins"
         right.text(0.03, 0.95, annotation,

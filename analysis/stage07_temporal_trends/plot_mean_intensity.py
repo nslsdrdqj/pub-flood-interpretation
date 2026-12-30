@@ -369,7 +369,7 @@ def draw_figure(mapped, pooled, daily, overall, coordinates, states_path, output
         right.xaxis.set_major_locator(mdates.YearLocator(10))
         right.xaxis.set_major_formatter(mdates.DateFormatter("%Y"))
         right.tick_params(labelbottom=i == 2, labelsize=7)
-        right.set_ylabel("Mean flood peak flow (mm d⁻¹)", fontsize=7,
+        right.set_ylabel("Mean observed peak\nstreamflow (mm d⁻¹)", fontsize=7,
                          fontfamily=["Arial", "DejaVu Sans"])
         right.grid(axis="y", color="#E3E7EB", linewidth=.5)
         right.set_axisbelow(True)
@@ -388,7 +388,7 @@ def draw_figure(mapped, pooled, daily, overall, coordinates, states_path, output
                loc="lower left", bbox_to_anchor=(-.044, .0065), ncol=1, fontsize=7, handletextpad=.35,
                borderaxespad=0, labelspacing=.4, borderpad=.15, frameon=True,
                facecolor="white", edgecolor="none", framealpha=1)
-    axes[0, 1].legend(handles=[Line2D([], [], color="#737D89", linewidth=1.1, label="360-day mean flood peak flow"),
+    axes[0, 1].legend(handles=[Line2D([], [], color="#737D89", linewidth=1.1, label="360-day mean peak streamflow"),
                         Line2D([], [], marker="o", color="#737D89", linestyle="none", markersize=3.8,
                                label="Annual mean (water year)"),
                         Line2D([], [], color="#252B33", linestyle="--", linewidth=1.25, label="Linear trend")],
