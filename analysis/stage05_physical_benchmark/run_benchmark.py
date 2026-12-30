@@ -189,7 +189,23 @@ def load_catalog(args):
     return data
 
 
+def comparison_table(events, class_column):
+    """Table S2 counts, with the event-based method as the row denominator."""
+    references = [TYPES[2], TYPES[0], TYPES[1]]
+    matched = events.loc[events.reference.isin(references)]
+    counts = pd.crosstab(matched.reference, matched[class_column]).reindex(
+        index=references, columns=[1, 2, 3], fill_value=0)
+    if counts.to_numpy().sum() != len(matched):
+        raise ValueError("Missing or unknown flood type on a comparable event")
+    counts.index = pd.Index(["Snowmelt", "Short-duration intense rainfall",
+                             "Excess soil moisture"], name="Event-based type")
+    counts.columns = ["Snowmelt", "Recent precipitation", "Excess soil moisture"]
+    return counts
+
+
 def save_results(events, output):
+    for panel, column in (("a", "original_class"), ("b", "new_class")):
+        comparison_table(events, column).to_csv(output / f"table_S2{panel}.csv")
     all_types = TYPES + STATUSES
     events["raw_name"] = events.original_class.map(RAW)
     events["current_name"] = events.new_class.map(FINAL)

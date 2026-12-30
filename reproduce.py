@@ -31,6 +31,20 @@ def benchmark(output):
     print(expected.to_string(index=False))
 
 
+def paired_gains(frame):
+    """Compute differences within basin and split before pooling for Figure 7."""
+    group = ["panel", "target", "population", "role"]
+    paired = frame.pivot(index=group + ["basin_id", "scenario"], columns="method",
+                         values="value").dropna(subset=["Trained", "Random"])
+    # Random is already the median of three complete encoder seeds.
+    delta = (paired.Trained - paired.Random).rename("delta_G")
+    pooled = delta.groupby(level=group)
+    summary = pooled.agg(n_pairs="size", median_delta_G="median",
+                         n_trained_better=lambda x: (x > 0).sum())
+    summary["percent_trained_better"] = 100 * summary.n_trained_better / summary.n_pairs
+    return summary.reset_index()
+
+
 def probe(output):
     import matplotlib.pyplot as plt
     import pandas as pd
@@ -40,6 +54,8 @@ def probe(output):
                         dtype={"basin_id": str, "variant": str}, float_precision="round_trip")
     if len(frame) != 17760 or frame.value.notna().sum() != 15630:
         raise ValueError("Unexpected state-probe sample counts")
+    output.mkdir(parents=True, exist_ok=True)
+    paired_gains(frame).to_csv(output / "paired_gains.csv", index=False)
     # Use the snow and soil moisture panels from the three-row layout.
     frame["panel"] = frame["source_panel"]
     fig = make_figure(frame, signed_log=True, methods=("Trained", "Random", "Mismatch"))
@@ -65,21 +81,30 @@ def probe(output):
                 label.set_text(value.replace("7-day grid", "Every 7 days")
                                .replace("Antecedent soil wetness", "Antecedent soil moisture"))
     for text, label in zip(fig.legends[0].get_texts(),
-                           ["B + Trained state", "B + Random state", "B + Mismatched labels"]):
+                           ["B + Trained state", "B + Random state", "B + State, cross-year mismatch"]):
         text.set_text(label)
-    output.mkdir(parents=True, exist_ok=True)
-    fig.savefig(output / "state_probes.pdf", facecolor="white")
+    fig.savefig(output / "figure_7.pdf", facecolor="white")
     plt.close(fig)
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("target", choices=("nse", "spatial", "benchmark", "trends", "probes", "all"))
+    parser.add_argument("target", choices=("types", "nse", "context", "spatial", "benchmark",
+                                          "trends", "probes", "dtw", "all"))
     parser.add_argument("--output-dir", type=Path, default=ROOT / "outputs")
     parser.add_argument("--statistics-only", action="store_true",
                         help="Skip trend rendering and recompute the annual estimates.")
     args = parser.parse_args()
     output = args.output_dir.resolve()
+    if args.target in ("types", "all"):
+        from analysis.stage03_flood_classification.plot_flood_types import figure1
+        figure1(ROOT / "data/flood_events.csv", output / "types")
+    if args.target in ("context", "all"):
+        from analysis.stage04_physical_context.plot_physical_context_720d import plot_profiles
+        plot_profiles(DATA / "physical_context", output / "context")
+    if args.target in ("dtw", "all"):
+        from analysis.stage02_dtw_clustering.compare_partitions import render
+        render(DATA / "dtw", output / "dtw")
     if args.target in ("nse", "all"):
         run("analysis/stage06_spatial_evaluation/plot_unseen_nse.py",
             "--output-dir", output / "nse")
