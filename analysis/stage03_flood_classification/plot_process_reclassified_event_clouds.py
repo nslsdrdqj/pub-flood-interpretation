@@ -68,7 +68,10 @@ def parse_args() -> argparse.Namespace:
     return parser.parse_args()
 
 
-def read_zip_csv(path: Path, member: str, usecols: list[str]) -> pd.DataFrame:
+def read_diagnostic_csv(path: Path, member: str, usecols: list[str]) -> pd.DataFrame:
+    # The pipeline writes directories. Earlier runs stored the same files in ZIPs.
+    if path.is_dir():
+        return pd.read_csv(path / member, usecols=usecols)
     with zipfile.ZipFile(path) as archive:
         return pd.read_csv(archive.open(member), usecols=usecols)
 
@@ -104,12 +107,12 @@ def build_reclassification(
     swe_results: Path,
     remaining_results: Path,
 ) -> pd.DataFrame:
-    swe = read_zip_csv(
+    swe = read_diagnostic_csv(
         swe_results,
         "mixed_events_swe_screening.csv",
         ["event_id", "swe_screen_category"],
     )
-    remaining = read_zip_csv(
+    remaining = read_diagnostic_csv(
         remaining_results,
         "remaining_mixed_event_diagnostics.csv",
         ["event_id", "remaining_mechanism_category"],

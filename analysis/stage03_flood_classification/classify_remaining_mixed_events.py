@@ -204,8 +204,12 @@ def prepare_daily_features(
 def read_basin_csv(
     path: Path,
 ) -> tuple[pd.DataFrame, dict[str, int]]:
-    required = [DATE_COLUMN, TEMPERATURE_COLUMN, PRECIPITATION_COLUMN, *SOIL_COLUMNS]
-    frame = pd.read_csv(path, usecols=lambda column: column in required)
+    required = [DATE_COLUMN, TEMPERATURE_COLUMN, PRECIPITATION_COLUMN, *SOIL_COLUMNS[:3]]
+    columns = [*required, SOIL_COLUMNS[3]]
+    frame = pd.read_csv(path, usecols=lambda column: column in columns)
+    # Deep soil water is a diagnostic only. Keep its output columns when absent.
+    if SOIL_COLUMNS[3] not in frame:
+        frame[SOIL_COLUMNS[3]] = np.nan
     missing = [column for column in required if column not in frame.columns]
     if missing:
         raise ValueError(f"{path.name} lacks columns: {missing}")
@@ -214,7 +218,7 @@ def read_basin_csv(
         raise ValueError(f"{path.name} contains invalid dates")
     if frame[DATE_COLUMN].duplicated().any():
         raise ValueError(f"{path.name} contains duplicate dates")
-    for column in required[1:]:
+    for column in columns[1:]:
         frame[column] = pd.to_numeric(frame[column], errors="coerce")
         frame.loc[~np.isfinite(frame[column]), column] = np.nan
     negative_precipitation = int((frame[PRECIPITATION_COLUMN] < 0).sum())
@@ -245,7 +249,7 @@ def basin_file_index(caravan_dir: Path, requested: set[str]) -> dict[str, Path]:
     index: dict[str, Path] = {}
     duplicates: dict[str, list[str]] = {}
     for path in caravan_dir.rglob("*.csv"):
-        basin_id = path.stem.zfill(8)
+        basin_id = path.stem.removeprefix("camels_").zfill(8)
         if basin_id not in requested:
             continue
         if basin_id in index:

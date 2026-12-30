@@ -90,7 +90,7 @@ def caravan_files(directory: Path, basin_ids: set[str]) -> dict[str, Path]:
         raise FileNotFoundError(f"Caravan directory does not exist: {directory}")
     found: dict[str, Path] = {}
     for path in directory.rglob("*.csv"):
-        basin_id = path.stem.zfill(8)
+        basin_id = path.stem.removeprefix("camels_").zfill(8)
         if basin_id not in basin_ids:
             continue
         if basin_id in found:

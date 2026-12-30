@@ -290,7 +290,7 @@ def basin_file_index(caravan_dir: Path, requested: set[str]) -> dict[str, Path]:
     index: dict[str, Path] = {}
     duplicates: dict[str, list[str]] = {}
     for path in caravan_dir.rglob("*.csv"):
-        basin_id = path.stem.zfill(8)
+        basin_id = path.stem.removeprefix("camels_").zfill(8)
         if basin_id not in requested:
             continue
         if basin_id in index:
