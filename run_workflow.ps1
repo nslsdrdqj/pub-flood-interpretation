@@ -9,6 +9,7 @@ param(
     [int]$GradientBatchSize = 4,
     [int]$ClusterJobs = 20,
     [switch]$RegionalOnly,
+    [switch]$CompareClusters,
     [switch]$SkipTests,
     [switch]$SkipTraining,
     [switch]$SkipAttribution,
@@ -195,6 +196,7 @@ try {
     Invoke-PythonStep "Validate and package all attributions" $PackArgs
 
     if (-not $SkipClustering) {
+        $KMin = if ($CompareClusters) { "3" } else { "4" }
         $ClusterModels = if ($RegionalOnly) { "regional" } else { @("regional", "local") }
         $ClusterArgs = @(
             (Join-Path $ProjectDir "analysis\stage02_dtw_clustering\run_dtw_clustering.py"),
@@ -203,7 +205,7 @@ try {
             "--models"
         ) + $ClusterModels + @(
             "--basin-list", (Join-Path $ProjectDir "data\config\analysis_basins_370.csv"),
-            "--k-min", "4",
+            "--k-min", $KMin,
             "--k-max", "4",
             "--max-iter", "20",
             "--max-iter-barycenter", "15",
@@ -214,7 +216,13 @@ try {
             "--parallel-fits", "1",
             "--resume"
         )
-        Invoke-PythonStep "DTW clustering (k=4)" $ClusterArgs
+        Invoke-PythonStep "DTW clustering (k=$KMin..4)" $ClusterArgs
+        if ($CompareClusters) {
+            Invoke-PythonStep "Regional DTW fit and merge comparison" @(
+                (Join-Path $ProjectDir "analysis\stage02_dtw_clustering\compare_partitions.py"),
+                $ClusterOutput, "--jobs", "$ClusterJobs"
+            )
+        }
     }
 
     Write-Host "`nPipeline complete." -ForegroundColor Green

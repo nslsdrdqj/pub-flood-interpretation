@@ -1,0 +1,9 @@
+partition,merged_k4_clusters,n_clusters,silhouette_score_dtw
+posthoc_k4_to_k3,C1+C3,3,0.3223006152031327
+fitted_k4,none,4,0.291987774412189
+fitted_k3,not_applicable,3,0.2848755989972779
+posthoc_k4_to_k3,C2+C4,3,0.2672147690974044
+posthoc_k4_to_k3,C2+C3,3,0.2512074401941579
+posthoc_k4_to_k3,C3+C4,3,0.235327196570736
+posthoc_k4_to_k3,C1+C4,3,0.1579445799949624
+posthoc_k4_to_k3,C1+C2,3,0.1198817769191225
